@@ -149,10 +149,22 @@ def build_skill_records(skills_root: Path) -> List[dict]:
             "version": frontmatter.get("version") if isinstance(frontmatter.get("version"), str) else "",
             "tags": _extract_str_list(frontmatter, "tags"),
             "relatedSkills": _extract_str_list(frontmatter, "related_skills"),
+            "relatedSkillIds": [],  # filled in below, once every id is known
             "summary": _summarize_body(body),
+            "bodyMarkdown": body,
             "modifiedAt": _file_modified_at_iso(skill_path),
         })
+    _resolve_related_skill_ids(records)
     return records
+
+
+def _resolve_related_skill_ids(records: List[dict]) -> None:
+    """Mirrors generate-corpus.mjs: match by slug, then by name, else None."""
+    by_slug = {r["slug"].strip().lower(): r["id"] for r in records}
+    by_name = {r["name"].strip().lower(): r["id"] for r in records}
+    for record in records:
+        keys = [related.strip().lower() for related in record["relatedSkills"]]
+        record["relatedSkillIds"] = [by_slug.get(k, by_name.get(k)) for k in keys]
 
 
 def build_tree(records: List[dict]) -> dict:
