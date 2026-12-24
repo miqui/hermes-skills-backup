@@ -20,8 +20,11 @@ python -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 ```
 
-This provides five console scripts: `hsb-snapshot`, `hsb-validate`,
-`hsb-verify`, `hsb-restore`, and `hsb-pr-delta`.
+This provides six console scripts: `hsb-snapshot`, `hsb-validate`,
+`hsb-verify`, `hsb-restore`, `hsb-publish`, and `hsb-pr-delta`.
+
+`hsb-publish` also needs boto3. The `dev` extra includes it; without `dev`,
+install `".[s3]"`.
 
 ## Snapshot layout
 
@@ -123,6 +126,49 @@ directories being restored are ever replaced — nothing else under the
 target, and nothing outside the target, is ever modified or deleted. See
 [docs/branch-protection.md](docs/branch-protection.md) for the manual
 restore runbook used alongside this project's GitHub branch protection.
+
+### Publish the skill corpus to S3
+
+`hsb-publish` uploads a snapshot's `skills-corpus.json` to the bucket that
+[d3-hermes-skill-corpus](https://github.com/miqui/d3-hermes-skill-corpus)
+reads. Only that file is uploaded, not the whole snapshot.
+
+```bash
+# Verify the newest snapshot and print the plan, without calling S3
+hsb-publish --dry-run
+
+# Upload it
+AWS_PROFILE=<profile> hsb-publish
+```
+
+```text
+s3://hermes-agent-skill-corpus/
+  archive/<UTC timestamp>/skills-corpus.json   <- history copy, written first
+  latest/skills-corpus.json                    <- what the explorer loads
+```
+
+The snapshot is re-verified, and the corpus is checked against the explorer's
+own validation rules, before anything is uploaded.
+
+- `--snapshot-id <id>` publishes a specific snapshot, for example to roll back.
+  The default is the newest.
+- `--bucket` / `CORPUS_S3_BUCKET` and `--region` / `AWS_REGION` override the
+  defaults (`hermes-agent-skill-corpus`, `us-east-1`).
+- `--no-archive` updates only `latest/`.
+
+Credentials come from the AWS default chain and need `s3:PutObject` on
+`latest/*` and `archive/*`. The bucket must already exist: this command never
+creates or reconfigures it (`npm run corpus:publish` in the explorer repo does).
+
+`latest/` has one owner at a time. Running `npm run corpus:publish` in the
+explorer repo replaces it with a corpus built from the live `~/.hermes/skills`.
+
+To read the published corpus from a d3-hermes-skill-corpus checkout:
+
+```bash
+npm run corpus:pull                      # copy it into data/ for `npm run dev`
+CORPUS_SOURCE=s3 npm run serve           # or serve it straight from S3
+```
 
 ## Pull-request delta summary
 

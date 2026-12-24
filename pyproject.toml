@@ -27,7 +27,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+s3 = [
+    "boto3[crt]>=1.41",  # crt: needed for `aws login` profiles
+]
 dev = [
+    "boto3[crt]>=1.41",  # crt: needed for `aws login` profiles
     "pytest>=8.2",
     "pytest-cov>=5.0",
 ]
@@ -38,6 +42,7 @@ hsb-validate = "hermes_skills_backup.validate:main"
 hsb-verify   = "hermes_skills_backup.verify:main"
 hsb-restore  = "hermes_skills_backup.restore:main"
 hsb-pr-delta = "hermes_skills_backup.pr_delta:main"
+hsb-publish  = "hermes_skills_backup.publish:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
