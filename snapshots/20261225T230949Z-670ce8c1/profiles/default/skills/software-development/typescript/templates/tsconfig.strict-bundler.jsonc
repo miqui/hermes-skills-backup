@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    // Baseline for a TypeScript application built by an ESM-aware bundler.
+    // Checked with TypeScript 6.0.3 and 7.1.2. Adjust target/lib/module
+    // resolution for the actual deployed runtime.
+    "target": "ES2024",
+    "lib": ["ES2024"], // add "DOM" for browser code
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+
+    // TS 6+ includes no @types globals unless listed here, and checks
+    // side-effect imports such as "./app.css". Add what the code needs, for
+    // example "node" or "vite/client" (which declares Vite's asset imports).
+    "types": [],
+    // "jsx": "react-jsx", // required when .tsx files contain JSX
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "esModuleInterop": true, // always on in TS 6+; "false" is no longer allowed
+
+    // Applications commonly type-check without emitting. Libraries should
+    // replace this with an explicit declaration/output strategy, including
+    // "rootDir": "./src" (TS 6+ defaults it to this file's directory).
+    "noEmit": true,
+
+    // No "baseUrl": deprecated in TS 6, removed in TS 7. "paths" targets
+    // resolve relative to this file.
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+
+    "incremental": true,
+    "tsBuildInfoFile": "./.tsbuildinfo"
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "exclude": ["node_modules", "dist"]
+}
