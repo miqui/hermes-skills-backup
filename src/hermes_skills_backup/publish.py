@@ -32,10 +32,9 @@ from typing import List, Optional
 from hermes_skills_backup.checks import has_errors, verify_snapshot
 from hermes_skills_backup.common import (
     CORPUS_FILENAME,
-    PathSafetyError,
-    list_snapshot_ids,
-    safe_relpath_join,
 )
+from hermes_skills_backup.gitsource import GitSourceError, find_repo, has_untagged_changes
+from hermes_skills_backup.tagged import all_snapshot_ids, open_snapshot
 
 DEFAULT_BUCKET = "hermes-agent-skill-corpus"
 DEFAULT_REGION = "us-east-1"
@@ -217,18 +216,19 @@ def publish(args: argparse.Namespace, client=None, now: Optional[datetime] = Non
     snapshots_dir = args.snapshots_dir.expanduser().resolve()
     snapshot_id = args.snapshot_id
     if snapshot_id is None:
-        ids = list_snapshot_ids(snapshots_dir)
+        ids = all_snapshot_ids(snapshots_dir)
         if not ids:
             raise PublishError(f"No snapshots found in {snapshots_dir}")
         snapshot_id = ids[-1]  # ids start with a UTC timestamp, so the last is the newest
-    try:
-        snapshot_dir = safe_relpath_join(snapshots_dir, snapshot_id)
-    except PathSafetyError as exc:
-        raise PublishError(str(exc)) from exc
-    if not snapshot_dir.is_dir():
-        raise PublishError(f"Snapshot not found: {snapshot_dir}")
-
-    body, corpus, sha256 = load_verified_corpus(snapshot_dir)
+        repo = find_repo(snapshots_dir)
+        if repo and has_untagged_changes(repo):
+            print(
+                "! main has skill changes that are not tagged yet, so they are not included. "
+                "Run git fetch --tags, or check the Tag Snapshot workflow.",
+                file=sys.stderr,
+            )
+    with open_snapshot(snapshots_dir, snapshot_id) as snapshot_dir:
+        body, corpus, sha256 = load_verified_corpus(snapshot_dir)
     bucket = args.bucket or _env("CORPUS_S3_BUCKET") or DEFAULT_BUCKET
     region = args.region or _env("AWS_REGION") or DEFAULT_REGION
     keys = [LATEST_KEY]
@@ -265,7 +265,7 @@ def main(argv: "list[str]" = None, client=None) -> int:
         description="Publish a snapshot's skills-corpus.json to S3 for d3-hermes-skill-corpus.",
     )
     parser.add_argument("--snapshots-dir", type=Path, default=Path("snapshots"), metavar="DIR")
-    parser.add_argument("--snapshot-id", default=None, metavar="ID", help="Snapshot to publish (default: the newest)")
+    parser.add_argument("--snapshot-id", default=None, metavar="ID", help="Snapshot tag or folder to publish (default: the newest)")
     parser.add_argument(
         "--bucket", default=None, metavar="NAME",
         help=f"Target bucket (default: $CORPUS_S3_BUCKET or {DEFAULT_BUCKET})",
@@ -280,7 +280,7 @@ def main(argv: "list[str]" = None, client=None) -> int:
 
     try:
         publish(args, client=client)
-    except PublishError as exc:
+    except (PublishError, GitSourceError) as exc:
         print(f"✗ {exc}", file=sys.stderr)
         return 1
     return 0

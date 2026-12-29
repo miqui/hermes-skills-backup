@@ -11,6 +11,7 @@ import boto3
 import pytest
 from botocore.exceptions import NoCredentialsError
 from botocore.stub import ANY, Stubber
+from conftest import FakeS3
 
 from hermes_skills_backup import publish as publish_mod
 from hermes_skills_backup.common import write_manifest
@@ -18,21 +19,6 @@ from hermes_skills_backup.snapshot import create_snapshot
 
 OLD_ID = "20260725T000000Z-aaaaaaaa"
 NEW_ID = "20260726T000000Z-00000000"
-
-
-class FakeS3:
-    """Records put_object calls; raises *error* on the call numbered *fail_at*."""
-
-    def __init__(self, error: Exception = None, fail_at: int = 0) -> None:
-        self.puts: "list[dict]" = []
-        self.error = error
-        self.fail_at = fail_at
-
-    def put_object(self, **kwargs) -> dict:
-        if self.error is not None and len(self.puts) == self.fail_at:
-            raise self.error
-        self.puts.append(kwargs)
-        return {}
 
 
 @pytest.fixture(autouse=True)

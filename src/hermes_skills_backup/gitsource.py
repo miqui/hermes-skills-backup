@@ -80,6 +80,25 @@ def list_snapshot_tags(repo: Path) -> List[str]:
     return sorted(t for t in _git_text(repo, "tag", "--list").splitlines() if SNAPSHOT_ID_RE.match(t))
 
 
+def _ref_exists(repo: Path, ref: str) -> bool:
+    return bool(_git_text(repo, "for-each-ref", "--format=%(refname)", ref))
+
+
+def has_snapshot_tag(repo: Path, snapshot_id: str) -> bool:
+    return bool(SNAPSHOT_ID_RE.match(snapshot_id)) and _ref_exists(repo, f"refs/tags/{snapshot_id}")
+
+
+def has_untagged_changes(repo: Path) -> bool:
+    """Whether main has skills that differ from the newest snapshot tag."""
+    main = next((r for r in ("refs/remotes/origin/main", "refs/heads/main") if _ref_exists(repo, r)), None)
+    if main is None:
+        return False
+    tags = list_snapshot_tags(repo)
+    if not tags:
+        return bool(_git(repo, "ls-tree", main, "--", PROFILES_DIRNAME))
+    return bool(_git(repo, "diff", "--name-only", f"refs/tags/{tags[-1]}", main, "--", f"{PROFILES_DIRNAME}/"))
+
+
 def export_profiles(repo: Path, commit: str, dest: Path) -> int:
     """Write the commit's profiles/ under *dest*, byte for byte. Returns the file count."""
     sha = resolve_commit(repo, commit)

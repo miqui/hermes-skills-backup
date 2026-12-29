@@ -150,6 +150,21 @@ def hermes_home_empty_profile(tmp_path: Path) -> Path:
     return home
 
 
+class FakeS3:
+    """Records put_object calls; raises *error* on the call numbered *fail_at*."""
+
+    def __init__(self, error: Exception = None, fail_at: int = 0) -> None:
+        self.puts: "list[dict]" = []
+        self.error = error
+        self.fail_at = fail_at
+
+    def put_object(self, **kwargs) -> dict:
+        if self.error is not None and len(self.puts) == self.fail_at:
+            raise self.error
+        self.puts.append(kwargs)
+        return {}
+
+
 def git(repo: Path, *args: str, env: "dict[str, str]" = None) -> str:
     """Run git in *repo* and return its stripped output."""
     result = subprocess.run(

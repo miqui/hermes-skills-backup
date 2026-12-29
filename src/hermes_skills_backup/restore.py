@@ -44,6 +44,8 @@ from hermes_skills_backup.common import (
     safe_relpath_join,
     snapshot_profile_skills_dir,
 )
+from hermes_skills_backup.gitsource import GitSourceError
+from hermes_skills_backup.tagged import open_snapshot
 
 
 class RestoreAborted(RuntimeError):
@@ -156,7 +158,7 @@ def main(argv: "list[str]" = None) -> int:
         ),
     )
     parser.add_argument("--snapshots-dir", type=Path, default=Path("snapshots"), metavar="DIR")
-    parser.add_argument("--snapshot-id", required=True, metavar="ID")
+    parser.add_argument("--snapshot-id", required=True, metavar="ID", help="Snapshot tag, or folder in --snapshots-dir")
     parser.add_argument(
         "--target-hermes-home", required=True, type=Path, metavar="DIR",
         help="Destination Hermes home to rebuild profile skills paths into",
@@ -165,18 +167,17 @@ def main(argv: "list[str]" = None) -> int:
 
     args = parser.parse_args(argv)
     snapshots_dir = args.snapshots_dir.expanduser().resolve()
-    snapshot_dir = snapshots_dir / args.snapshot_id
-
-    if not snapshot_dir.is_dir():
-        print(f"✗ Snapshot not found: {snapshot_dir}", file=sys.stderr)
-        return 1
 
     try:
-        report = restore_snapshot(
-            snapshot_dir=snapshot_dir,
-            target_hermes_home=args.target_hermes_home,
-            apply=args.apply,
-        )
+        with open_snapshot(snapshots_dir, args.snapshot_id, include_corpus=False) as snapshot_dir:
+            report = restore_snapshot(
+                snapshot_dir=snapshot_dir,
+                target_hermes_home=args.target_hermes_home,
+                apply=args.apply,
+            )
+    except GitSourceError as exc:
+        print(f"✗ {exc}", file=sys.stderr)
+        return 1
     except (RestoreAborted, PathSafetyError) as exc:
         print(f"✗ Restore aborted: {exc}", file=sys.stderr)
         return 2

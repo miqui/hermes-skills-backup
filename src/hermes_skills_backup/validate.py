@@ -35,6 +35,8 @@ from pathlib import Path
 
 from hermes_skills_backup.checks import has_errors, validate_snapshot
 from hermes_skills_backup.common import list_snapshot_ids
+from hermes_skills_backup.gitsource import GitSourceError
+from hermes_skills_backup.tagged import open_snapshot
 
 
 def _run_one(snapshot_dir: Path, check_secrets_enabled: bool, strict_secrets: bool) -> bool:
@@ -85,7 +87,7 @@ def main(argv: "list[str]" = None) -> int:
         description="Fully validate one or more snapshots (schema, hashes, frontmatter, secrets, forbidden state).",
     )
     parser.add_argument("--snapshots-dir", type=Path, default=Path("snapshots"), metavar="DIR")
-    parser.add_argument("--snapshot-id", default=None, metavar="ID")
+    parser.add_argument("--snapshot-id", default=None, metavar="ID", help="Snapshot tag, or folder in --snapshots-dir")
     parser.add_argument("--all", action="store_true", default=False, help="Validate every snapshot in --snapshots-dir")
     parser.add_argument("--no-secrets-check", action="store_true", default=False, help="Skip the secrets scan")
     parser.add_argument(
@@ -109,16 +111,16 @@ def main(argv: "list[str]" = None) -> int:
 
     all_ok = True
     for sid in ids:
-        snapshot_dir = snapshots_dir / sid
-        if not snapshot_dir.is_dir():
-            print(f"✗ Snapshot not found: {snapshot_dir}", file=sys.stderr)
+        try:
+            with open_snapshot(snapshots_dir, sid) as snapshot_dir:
+                all_ok = _run_one(
+                    snapshot_dir,
+                    check_secrets_enabled=not args.no_secrets_check,
+                    strict_secrets=args.strict_secrets,
+                ) and all_ok
+        except GitSourceError as exc:
+            print(f"✗ {exc}", file=sys.stderr)
             all_ok = False
-            continue
-        all_ok = _run_one(
-            snapshot_dir,
-            check_secrets_enabled=not args.no_secrets_check,
-            strict_secrets=args.strict_secrets,
-        ) and all_ok
 
     return 0 if all_ok else 1
 

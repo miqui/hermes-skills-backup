@@ -7,12 +7,24 @@ one in a temporary directory instead of teaching every command about git.
 from __future__ import annotations
 
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, Iterator, List, Optional
 
 from hermes_skills_backup import gitsource
-from hermes_skills_backup.common import PROFILES_DIRNAME, SKILLS_DIRNAME
+from hermes_skills_backup.common import (
+    PROFILES_DIRNAME,
+    SKILLS_DIRNAME,
+    SNAPSHOT_ID_RE,
+    PathSafetyError,
+    list_snapshot_ids,
+    safe_relpath_join,
+)
 from hermes_skills_backup.snapshot import build_snapshot
+
+
+class SnapshotNotFound(gitsource.GitSourceError):
+    """No folder or tag has the requested snapshot ID."""
 
 
 def _profiles_in(root: Path) -> Dict[str, Path]:
@@ -46,3 +58,36 @@ def snapshot_from_commit(
             modified_dates=gitsource.skill_modified_dates(repo, sha) if include_corpus else None,
             include_corpus=include_corpus,
         )
+
+
+@contextmanager
+def open_snapshot(snapshots_dir: Path, snapshot_id: str, include_corpus: bool = True) -> Iterator[Path]:
+    """
+    Yield the folder of a snapshot. A folder in *snapshots_dir* is used as it
+    is; otherwise the tag is built in a temporary directory, removed on exit.
+    """
+    try:
+        folder = safe_relpath_join(snapshots_dir, snapshot_id)
+    except PathSafetyError as exc:
+        raise SnapshotNotFound(str(exc)) from exc
+    if folder.is_dir():
+        yield folder
+        return
+
+    repo = gitsource.find_repo(snapshots_dir)
+    if repo is None or not SNAPSHOT_ID_RE.match(snapshot_id):
+        raise SnapshotNotFound(f"Snapshot not found: {folder}")
+    if not gitsource.has_snapshot_tag(repo, snapshot_id):
+        raise SnapshotNotFound(
+            f"Snapshot not found: {snapshot_id} is not a tag here or a folder in {snapshots_dir}. "
+            "If the tag is on GitHub, run git fetch --tags first."
+        )
+    with tempfile.TemporaryDirectory(prefix="hsb-snapshot-") as tmp:
+        yield snapshot_from_commit(repo, f"refs/tags/{snapshot_id}", Path(tmp), include_corpus, snapshot_id)
+
+
+def all_snapshot_ids(snapshots_dir: Path) -> List[str]:
+    """IDs of every snapshot folder and tag, oldest first."""
+    repo = gitsource.find_repo(snapshots_dir)
+    tags = gitsource.list_snapshot_tags(repo) if repo else []
+    return sorted({*list_snapshot_ids(snapshots_dir), *tags})
