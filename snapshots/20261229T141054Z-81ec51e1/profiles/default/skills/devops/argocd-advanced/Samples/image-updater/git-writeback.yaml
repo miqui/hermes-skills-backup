@@ -1,0 +1,115 @@
+# Git Write-Back Configuration Examples
+# Commit image updates directly to Git repositories
+#
+# Credentials are part of writeBackConfig.method:
+#   git                          Argo CD's own credentials for the repository
+#   git:secret:<namespace>/<name>  A secret in the namespace of this resource
+# The commit message and author are set once for the controller; see the
+# ConfigMap at the end of this file.
+---
+# Example 1: SSH Key Authentication with .argocd-source file (default)
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: git-writeback-ssh
+  namespace: argocd
+spec:
+  writeBackConfig:
+    method: git:secret:argocd/git-ssh-key
+    gitConfig:
+      repository: git@github.com:myorg/myrepo.git
+      branch: main
+
+  applicationRefs:
+    - namePattern: my-app
+      images:
+        - alias: app
+          imageName: myregistry/app
+          commonUpdateSettings:
+            updateStrategy: semver
+---
+# Example 2: HTTPS Token Authentication with Helm values target
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: git-writeback-https
+  namespace: argocd
+spec:
+  writeBackConfig:
+    method: git:secret:argocd/github-token
+    gitConfig:
+      repository: https://github.com/myorg/helm-values.git
+      branch: main
+      # writeBackTarget format: "<type>:<path>"
+      # Supported types: helmvalues, kustomization
+      # A path with a leading / starts at the repository root.
+      # Any other path starts at the Application's source path.
+      writeBackTarget: helmvalues:/production/values.yaml
+
+  applicationRefs:
+    - namePattern: production-*
+      images:
+        - alias: backend
+          imageName: myregistry/backend
+          manifestTargets:
+            helm:
+              name: "backend.image.repository"
+              tag: "backend.image.tag"
+---
+# Example 3: Using ArgoCD Repository Credentials
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: git-writeback-argocd-creds
+  namespace: argocd
+spec:
+  writeBackConfig:
+    method: git
+    gitConfig:
+      repository: git@github.com:myorg/myrepo.git
+      branch: main
+      writeBackTarget: kustomization
+
+  applicationRefs:
+    - namePattern: kustomize-app
+      images:
+        - alias: app
+          imageName: myregistry/app
+---
+# Example 4: Open a pull request instead of pushing to main
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: git-writeback-pull-request
+  namespace: argocd
+spec:
+  writeBackConfig:
+    method: git:secret:argocd/github-token  # Token or GitHub App, not an SSH key
+    gitConfig:
+      repository: https://github.com/myorg/myrepo.git
+      branch: main  # Base branch
+      pullRequest:
+        github: {}
+
+  applicationRefs:
+    - namePattern: reviewed-app
+      images:
+        - alias: app
+          imageName: myregistry/app
+---
+# Commit message and author, for all write-backs of this controller.
+# Merge these keys into the existing ConfigMap; do not replace it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-image-updater-config
+  namespace: argocd
+data:
+  git.user: ArgoCD Image Updater
+  git.email: image-updater@example.com
+  git.commit-message-template: |
+    chore: update images of {{ .AppName }}
+
+    {{ range .AppChanges -}}
+    updates image {{ .Image }} tag '{{ .OldTag }}' to '{{ .NewTag }}'
+    {{ end -}}
