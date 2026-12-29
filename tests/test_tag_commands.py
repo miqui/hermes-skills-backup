@@ -84,13 +84,29 @@ def test_publish_defaults_to_newest_across_folders_and_tags(
     assert {p["Metadata"]["snapshot-id"] for p in client.puts} == {sid}
 
 
-def test_publish_warns_about_untagged_changes(
-    tagged_repo: Tuple[Path, str], capsys: pytest.CaptureFixture,
+def test_publish_stops_when_the_newest_skills_are_not_tagged(
+    tagged_repo: Tuple[Path, str], hermes_home: Path, capsys: pytest.CaptureFixture,
 ) -> None:
-    repo, _ = tagged_repo
+    repo, sid = tagged_repo
     assert publish.main([*snaps(repo), "--dry-run"]) == 0
-    assert "not tagged" not in capsys.readouterr().err
     (repo / "profiles/default/skills/category-a/skill-alpha/run.sh").write_text("new\n")
     commit_all(repo, "edit", "2026-12-30T09:00:00+00:00")
-    assert publish.main([*snaps(repo), "--dry-run"]) == 0
-    assert "not tagged" in capsys.readouterr().err
+    client = FakeS3()
+    assert publish.main(snaps(repo), client=client) == 1
+    assert client.puts == []
+    assert "git fetch --tags" in capsys.readouterr().err
+    # Naming a snapshot is how to publish an older one on purpose.
+    assert publish.main([*snaps(repo), "--snapshot-id", sid], client=client) == 0
+
+
+def test_publish_stops_in_a_clone_without_tags(
+    tagged_repo: Tuple[Path, str], hermes_home: Path, tmp_path: Path, capsys: pytest.CaptureFixture,
+) -> None:
+    repo, _ = tagged_repo
+    clone = tmp_path / "clone"
+    git(tmp_path, "clone", "-q", "--no-tags", str(repo), str(clone))
+    create_snapshot(hermes_home, clone / "snapshots", snapshot_id="20260725T000000Z-aaaaaaaa")
+    client = FakeS3()
+    assert publish.main(snaps(clone), client=client) == 1
+    assert client.puts == []
+    assert "git fetch --tags" in capsys.readouterr().err

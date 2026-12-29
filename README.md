@@ -136,8 +136,9 @@ hsb-validate --snapshot-id <id>
 hsb-validate --all
 ```
 
-`--working-tree` also names any skill files that git ignores, because those would
-be missing from the snapshot.
+`--working-tree` fails if a file in `profiles/` would be left out of the snapshot,
+for example because it is outside a `skills/` folder. It also names any skill files
+that git ignores.
 
 ### Restore
 
@@ -209,12 +210,13 @@ Run it from the repo root with the virtual environment active
    ```
 
 4. **Merge the PR.** The Tag Snapshot workflow validates the merged skills and
-   tags them. If it fails, no tag is created. Fix the cause, then run the workflow
-   by hand with the commit's full SHA.
+   tags them. If it fails, no tag is created. If a skill is invalid, merge a PR that
+   fixes it, which gets its own tag. If the cause was the tools or CI, fix that,
+   then run the workflow by hand with the merge commit's full SHA.
 
 5. **Publish the new tag.** Check the snapshot id and skill count in the dry run
-   first. `hsb-publish` uses the newest snapshot, and warns if `main` has skill
-   changes that are not tagged yet.
+   first. `hsb-publish` uses the newest snapshot, and stops if `main` has skill
+   changes that are not in it, unless you pass `--snapshot-id`.
 
    ```bash
    git switch main && git pull && git fetch --tags

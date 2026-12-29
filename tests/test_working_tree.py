@@ -6,9 +6,9 @@ from pathlib import Path
 from typing import List
 
 import pytest
-from conftest import git
+from conftest import commit_all, git
 
-from hermes_skills_backup import validate
+from hermes_skills_backup import gitsource, tag, validate
 
 SKILL = "profiles/default/skills/category-a/skill-alpha"
 
@@ -63,3 +63,37 @@ def test_nested_git_repo_is_rejected(skills_repo: Path, capsys: pytest.CaptureFi
     git(clone, "commit", "-q", "-m", "x")
     assert validate.main(args(skills_repo)) == 1
     assert "category-a/cloned" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("path", [
+    "profiles/default/auth.json",
+    "profiles/default/skill/typo/SKILL.md",
+    "profiles/work/software-development/x/SKILL.md",
+    "profiles/default/skills/.env",
+    "profiles/default/skills/.archive/old/SKILL.md",
+    "profiles/default/skills/category-a/skill-alpha/__pycache__/keep.txt",
+])
+def test_file_that_would_be_left_out_is_an_error(
+    skills_repo: Path, path: str, capsys: pytest.CaptureFixture,
+) -> None:
+    target = skills_repo / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("---\nname: x\ndescription: x\n---\n")
+    assert validate.main(args(skills_repo)) == 1
+    assert path in capsys.readouterr().err
+    commit_all(skills_repo, "misplaced", "2026-12-30T09:00:00+00:00")
+    assert tag.main(["--repo", str(skills_repo)]) == 1
+    assert path in capsys.readouterr().err
+    assert gitsource.list_snapshot_tags(skills_repo) == []
+
+
+def test_names_differing_only_by_case_are_rejected(
+    skills_repo: Path, capsys: pytest.CaptureFixture,
+) -> None:
+    """macOS would keep only one of the two files on restore."""
+    blob = git(skills_repo, "rev-parse", f"HEAD:{SKILL}/run.sh")
+    git(skills_repo, "update-index", "--add", "--cacheinfo", f"100644,{blob},{SKILL}/RUN.sh")
+    git(skills_repo, "commit", "-q", "-m", "case")
+    assert tag.main(["--repo", str(skills_repo)]) == 1
+    err = capsys.readouterr().err
+    assert f"{SKILL}/RUN.sh" in err and f"{SKILL}/run.sh" in err

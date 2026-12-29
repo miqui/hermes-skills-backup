@@ -222,10 +222,10 @@ def publish(args: argparse.Namespace, client=None, now: Optional[datetime] = Non
         snapshot_id = ids[-1]  # ids start with a UTC timestamp, so the last is the newest
         repo = find_repo(snapshots_dir)
         if repo and has_untagged_changes(repo):
-            print(
-                "! main has skill changes that are not tagged yet, so they are not included. "
-                "Run git fetch --tags, or check the Tag Snapshot workflow.",
-                file=sys.stderr,
+            raise PublishError(
+                f"main has skill changes that are not in the newest snapshot here ({snapshot_id}). "
+                "Run git fetch --tags, or check the Tag Snapshot workflow. "
+                "To publish an older snapshot on purpose, pass --snapshot-id."
             )
     with open_snapshot(snapshots_dir, snapshot_id) as snapshot_dir:
         body, corpus, sha256 = load_verified_corpus(snapshot_dir)

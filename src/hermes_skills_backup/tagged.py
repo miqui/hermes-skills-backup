@@ -19,10 +19,15 @@ from hermes_skills_backup.common import (
     SKILLS_DIRNAME,
     SNAPSHOT_ID_RE,
     PathSafetyError,
+    iter_included_files,
     list_snapshot_ids,
     safe_relpath_join,
+    walk_tree,
 )
 from hermes_skills_backup.snapshot import build_snapshot
+
+
+_MAX_LISTED = 20
 
 
 class SnapshotNotFound(gitsource.GitSourceError):
@@ -30,11 +35,31 @@ class SnapshotNotFound(gitsource.GitSourceError):
 
 
 def _profiles_in(root: Path) -> Dict[str, Path]:
-    return {
+    """
+    Skills folder of each profile under root/profiles.
+
+    Snapshots leave out anything outside profiles/<name>/skills, plus hidden
+    entries at the top of it. That suits a live Hermes home, but a file in git
+    was put there on purpose, so leaving one out is an error, not a silent skip.
+    """
+    profiles = {
         entry.name: entry / SKILLS_DIRNAME
         for entry in sorted((root / PROFILES_DIRNAME).iterdir())
         if (entry / SKILLS_DIRNAME).is_dir()
     }
+    included = {path for skills_root in profiles.values() for path in iter_included_files(skills_root)}
+    left_out = [
+        path.relative_to(root).as_posix()
+        for path, _kind in walk_tree(root / PROFILES_DIRNAME) if path not in included
+    ]
+    if left_out:
+        shown = "".join(f"\n  {path}" for path in left_out[:_MAX_LISTED])
+        more = f"\n  ... and {len(left_out) - _MAX_LISTED} more" if len(left_out) > _MAX_LISTED else ""
+        raise gitsource.GitSourceError(
+            "These files would be left out of the snapshot. Remove them, or move skills to "
+            f"profiles/<name>/skills/<category>/<skill>/:{shown}{more}"
+        )
+    return profiles
 
 
 def snapshot_from_commit(

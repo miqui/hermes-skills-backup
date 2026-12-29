@@ -13,7 +13,7 @@ import json
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, Iterable, List, Optional
 
 from hermes_skills_backup.common import (
     DEFAULT_PROFILE,
@@ -36,7 +36,9 @@ class GitSourceError(RuntimeError):
 
 def _git(repo: Path, *args: str, stdin: Optional[bytes] = None) -> bytes:
     try:
-        result = subprocess.run(["git", "-C", str(repo), *args], input=stdin, capture_output=True)
+        # A personal log.showSignature setting would add lines to parsed output.
+        command = ["git", "-C", str(repo), "-c", "log.showSignature=false", *args]
+        result = subprocess.run(command, input=stdin, capture_output=True)
     except FileNotFoundError as exc:
         raise GitSourceError("git is not installed or not on PATH") from exc
     if result.returncode != 0:
@@ -47,6 +49,22 @@ def _git(repo: Path, *args: str, stdin: Optional[bytes] = None) -> bytes:
 
 def _git_text(repo: Path, *args: str) -> str:
     return _git(repo, *args).decode("utf-8").strip()
+
+
+def _decode_path(raw: bytes) -> str:
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise GitSourceError(f"File name is not valid UTF-8: {raw!r}") from exc
+
+
+def _reject_case_clashes(paths: Iterable[str]) -> None:
+    """macOS and Windows would keep only one of two names that differ by case."""
+    seen: Dict[str, str] = {}
+    for path in paths:
+        other = seen.setdefault(path.casefold(), path)
+        if other != path:
+            raise GitSourceError(f"File names differ only by case: {other} and {path}")
 
 
 def find_repo(path: Path) -> Optional[Path]:
@@ -114,12 +132,13 @@ def export_profiles(repo: Path, commit: str, dest: Path) -> int:
             continue
         meta, raw_path = line.split(b"\t", 1)
         mode, _kind, blob = meta.decode("ascii").split()
-        path = raw_path.decode("utf-8")
+        path = _decode_path(raw_path)
         if mode not in _FILE_MODES:
             raise GitSourceError(f"{_REGULAR_FILES_ONLY}: {path}")
         entries.append((mode, blob, path))
     if not entries:
         raise GitSourceError(f"Commit {sha[:12]} has no profiles/ folder")
+    _reject_case_clashes(path for _, _, path in entries)
 
     # One batch call instead of one process per file.
     out = _git(repo, "cat-file", "--batch", stdin="".join(f"{blob}\n" for _, blob, _ in entries).encode("ascii"))
@@ -152,9 +171,13 @@ def _recorded_dates(repo: Path, sha: str) -> Dict[str, Dict[str, str]]:
     if not _git(repo, "ls-tree", sha, "--", INITIAL_DATES_FILENAME):
         return {}
     try:
-        return json.loads(_git(repo, "show", f"{sha}:{INITIAL_DATES_FILENAME}"))["skills"]
+        skills = dict(json.loads(_git(repo, "show", f"{sha}:{INITIAL_DATES_FILENAME}"))["skills"])
     except (ValueError, KeyError, TypeError) as exc:
-        raise GitSourceError(f"{INITIAL_DATES_FILENAME} is not valid: {exc}") from exc
+        raise GitSourceError(f"{INITIAL_DATES_FILENAME} is not valid: {exc!r}") from exc
+    for skill, entry in skills.items():
+        if not isinstance(entry, dict) or not all(isinstance(entry.get(k), str) for k in ("tree", "modifiedAt")):
+            raise GitSourceError(f'{INITIAL_DATES_FILENAME}: {skill} needs "tree" and "modifiedAt"')
+    return skills
 
 
 def skill_modified_dates(repo: Path, commit: str) -> Dict[str, str]:
@@ -178,7 +201,7 @@ def skill_modified_dates(repo: Path, commit: str) -> Dict[str, str]:
             continue
         meta, raw_path = line.split(b"\t", 1)
         _mode, kind, obj = meta.decode("ascii").split()
-        path = raw_path.decode("utf-8")
+        path = _decode_path(raw_path)
         if kind == "tree":
             trees[path] = obj
         elif path.endswith("/SKILL.md") and path.startswith(f"{root}/"):
@@ -198,7 +221,7 @@ def skill_modified_dates(repo: Path, commit: str) -> Dict[str, str]:
 
 def _ls_files(repo: Path, *args: str) -> List[str]:
     out = _git(repo, "ls-files", "-z", "--exclude-standard", *args, "--", f"{PROFILES_DIRNAME}/")
-    return sorted({p.decode("utf-8") for p in out.split(b"\0") if p})
+    return sorted({_decode_path(p) for p in out.split(b"\0") if p})
 
 
 def working_tree_files(repo: Path) -> List[str]:
@@ -212,6 +235,7 @@ def working_tree_files(repo: Path) -> List[str]:
     for path in files:
         if (repo / path).is_symlink() or not (repo / path).is_file():
             raise GitSourceError(f"{_REGULAR_FILES_ONLY}: {path}")
+    _reject_case_clashes(files)
     return files
 
 

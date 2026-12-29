@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       commit:
-        description: Full SHA of a commit on main to tag
+        description: Full SHA of a merge commit on main to tag
         required: true
         type: string
 
@@ -43,8 +43,10 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Not a full commit SHA"; exit 1; }
-          git merge-base --is-ancestor "$COMMIT" origin/main \
-            || { echo "::error::$COMMIT is not on main"; exit 1; }
+          # First parents only: a merged PR's own commits can lack other PRs' changes.
+          git rev-list --first-parent origin/main > "$RUNNER_TEMP/main-commits"
+          grep -qx "$COMMIT" "$RUNNER_TEMP/main-commits" \
+            || { echo "::error::$COMMIT is not a commit made on main, such as a merge commit"; exit 1; }
           id="$(hsb-tag --commit "$COMMIT")"
           git push origin "refs/tags/$id"
           git ls-remote --exit-code origin "refs/tags/$id"
