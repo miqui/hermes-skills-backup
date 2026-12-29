@@ -28,6 +28,7 @@ metadata:
 >   ```yml
 >   provider:
 >     name: aws
+>     domain: mcp.example.com # mapped at the root, no basePath
 >     apiGateway:
 >       authorizers:
 >         login:
@@ -45,6 +46,9 @@ metadata:
 >         oauthDiscovery: {}
 >   ```
 >
+> - Interactive login needs that `provider.domain`. Without a custom domain at the root, the discovery document sits under the stage URL, where clients do not look. The automatic setup needs the domain's DNS in a Route 53 hosted zone that the deploy credentials can change; otherwise see `serverless agent docs providers/aws/guide/domains`. Callers that already hold a token need neither the domain nor `oauthDiscovery`.
+> - `references/config.md` also leaves `jwt` out of the accepted `type` values. To attach a JWT authorizer that already exists on a shared REST API, set `type: jwt` and its `authorizerId`.
+> - The access-control probe in `references/testing.md` lacks a required header. Add `-H 'mcp-protocol-version: 2026-07-28'`; without it, a request that reaches the server gets a `400` that has nothing to do with access.
 > - An MCP server with no `authorizer` is public. Ask the user who should reach it before deploying.
 > - The `serverless-dev-mode` skill is not in this corpus. Read it with `serverless agent skills read serverless-dev-mode`.
 

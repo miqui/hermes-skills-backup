@@ -27,6 +27,21 @@ metadata:
 > - `serverless-dev-mode`, `serverless-sandboxes` and `serverless-upgrade` are not in this corpus. Read them with `serverless agent skills read <name>`, which installs nothing.
 > - Version 4 needs a sign-in or a key for almost every command. It is free for individuals and for organizations with up to $2 million in annual revenue; larger ones need a paid subscription.
 > - `deploy` and `remove` change a real AWS account. Confirm the account, region and stage with the user first.
+>
+> Corrections to the reference files, which are unchanged upstream text:
+>
+> - **`package-json-scripts.md`: the personal-stage scripts accept a shared stage.** With `STAGE=dev`, `remove:personal-stage` removes the shared `api` and `worker` services. Start the deploy and remove scripts with a guard that lists the project's shared stages:
+>
+>   ```json
+>   "remove:personal-stage": "case ${STAGE:-$USER} in ''|dev|staging|prod) echo 'Refusing shared stage' >&2; exit 1;; esac; serverless remove --service=api,worker --stage ${STAGE:-$USER}"
+>   ```
+>
+> - **`development-workflow.md`, steps 1 and 2:** `serverless dev` uses the deployed environment variables, IAM role and events, not those in `serverless.yml`. On a stage that is already deployed, run `serverless deploy --stage <you>` after changing them and before starting the session. If a session is running, stop it, deploy, and start it again.
+> - **`development-workflow.md`, VPC functions:** the check needs the function name: `serverless invoke -f <name> --stage <you>`.
+> - **`multi-service.md`, shared event bus:** a personal stage that subscribes to the `dev` bus gets matching events from every stage that publishes there. Put the stage in the event and filter on it in `pattern` before testing anything with side effects.
+> - **`python.md`, Linux wheels without Docker:** pip checks dependency conditions such as `sys_platform == "linux"` or `python_version` against your machine, not Lambda, whatever `--platform` and `--python-version` say. It can leave out a dependency without an error. Use `dockerizePip: true` when dependencies have such conditions.
+> - **`python.md`, wheel tags:** the two `--platform` values reject some compatible wheels, such as `manylinux_2_24` and `manylinux_2_27`. Add the wheel's own tag as another `--platform`, or use Docker.
+> - **`python.md`, checking a build:** valid Linux files can have names without `linux`, such as `_rust.abi3.so`. Unzip the package and run `file` on each `.so`: expect `ELF` and the function's architecture (`x86-64` or `aarch64`).
 
 The Serverless Framework deploys applications to AWS from one
 `serverless.yml`: functions, the events that trigger them, and any other AWS

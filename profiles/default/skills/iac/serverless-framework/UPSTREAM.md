@@ -25,7 +25,7 @@
 ## Changes made here
 
 1. The frontmatter uses the Hermes layout, and the description is cut to 60 characters, the width of the Hermes skill index.
-2. `SKILL.md` has a "Hermes notes" block near the top.
+2. `SKILL.md` has a "Hermes notes" block near the top. It includes corrections to `references/`, checked against the 4.50.0 docs and pip 26.3.1. Remove each one once upstream fixes it.
 3. Everything under `references/` is identical to upstream.
 
 ## Updating

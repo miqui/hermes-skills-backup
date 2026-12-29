@@ -24,7 +24,7 @@ This replaces the August 2026 copy (upstream version 1, commit `eb64c852316c112e
 ## Changes made here
 
 1. The frontmatter uses the Hermes layout, and the description is cut to 60 characters, the width of the Hermes skill index.
-2. `SKILL.md` has a "Hermes notes" block near the top. It adds JWT authorizers, which upstream version 5 does not cover, from the Serverless Framework 4.50.0 docs. Remove that note once upstream covers them.
+2. `SKILL.md` has a "Hermes notes" block near the top. It adds JWT authorizers, which upstream version 5 does not cover, from the Serverless Framework 4.50.0 docs. It also corrects the authorizer `type` list in `references/config.md` and the access-control probe in `references/testing.md`. Remove each note once upstream covers it.
 3. Everything under `references/` is identical to upstream.
 
 ## Updating
