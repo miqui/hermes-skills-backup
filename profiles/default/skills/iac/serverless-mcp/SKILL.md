@@ -1,24 +1,56 @@
 ---
 name: serverless-mcp
 description: "Host MCP servers on AWS Lambda via Serverless Framework."
-version: 1.0.0
-author: Serverless Inc.
-license: Serverless Customer Agreement
+version: 2.0.0
+author: Serverless Inc., adapted by Hermes Agent
+license: MIT
 metadata:
   managed-by: serverless-framework
-  upstream_version: 1
+  upstream_version: 5
   hermes:
     tags: [serverless-framework, aws, lambda, mcp, api-gateway, oauth, elicitation, iac]
     related_skills: [serverless-framework, mcp-typescript-server, aws-serverless, native-mcp]
   source:
-    upstream_repo: https://github.com/serverless/serverless
-    upstream_commit: eb64c852316c112edcb7aafefa029544ea8c903d
+    upstream_repo: https://github.com/serverless/agent-plugins
+    upstream_commit: 92983e3ee2321d9b445dd482007dfa3a308979f2
     upstream_skill_path: skills/serverless-mcp
-    upstream_license: Serverless Customer Agreement
+    upstream_license: MIT
     vendored_snapshot: true
 ---
 
 # Serverless Framework MCP Servers
+
+> **Hermes notes** (added here; the rest of this file is upstream text)
+>
+> - This matches Serverless Framework 4.50.0. The `serverless dev` sessions described here need 4.44 or later. Check with `serverless --version`.
+> - **The upstream text leaves out JWT authorizers** (4.47 or later). API Gateway checks tokens from any OIDC or OAuth 2.0 provider, with no authorizer function. A string `authorizer` can therefore name a function or a JWT authorizer, although `references/config.md` says it always names a function. With one, `oauthDiscovery: {}` publishes its issuers. Details: `serverless agent docs providers/aws/guide/mcp`.
+>
+>   ```yml
+>   provider:
+>     name: aws
+>     domain: mcp.example.com # mapped at the root, no basePath
+>     apiGateway:
+>       authorizers:
+>         login:
+>           type: jwt
+>           issuerUrl: https://my-tenant.us.auth0.com/ # exactly the token's iss claim
+>           audience: https://mcp.example.com/crm/mcp # the token's aud claim
+>           algorithms: [RS256] # required
+>   mcp:
+>     servers:
+>       crm:
+>         server: src/server.mjs
+>         authorizer:
+>           name: login
+>           scopes: [crm:read]
+>         oauthDiscovery: {}
+>   ```
+>
+> - Interactive login needs that `provider.domain`. Without a custom domain at the root, the discovery document sits under the stage URL, where clients do not look. The automatic setup needs the domain's DNS in a Route 53 hosted zone that the deploy credentials can change; otherwise see `serverless agent docs providers/aws/guide/domains`. Callers that already hold a token need neither the domain nor `oauthDiscovery`.
+> - `references/config.md` also leaves `jwt` out of the accepted `type` values. To attach a JWT authorizer that already exists on a shared REST API, set `type: jwt` and its `authorizerId`.
+> - The access-control probe in `references/testing.md` lacks a required header. Add `-H 'mcp-protocol-version: 2026-07-28'`; without it, a request that reaches the server gets a `400` that has nothing to do with access.
+> - An MCP server with no `authorizer` is public. Ask the user who should reach it before deploying.
+> - The `serverless-dev-mode` skill is not in this corpus. Read it with `serverless agent skills read serverless-dev-mode`.
 
 The Framework splits the work in two, and the split is the whole mental model.
 
@@ -79,14 +111,14 @@ function.
 "The YAML looks right" and "the deploy printed an endpoint" are not success
 signals: the endpoint exists before the protocol works.
 
-```
+```text
 success signal → write the module → declare it → deploy → verify a real
 round trip → clean up scratch stacks
 ```
 
 Deploy prints one line per server (`mcp: crm → https://…/dev/crm/mcp`), and
 `serverless info` prints the same lines later. Verify against that URL with a
-real MCP round trip — `references/testing.md` has a copy-paste `curl` and the
+real MCP round trip — [references/testing.md](references/testing.md) has a copy-paste `curl` and the
 headless rules. Then `serverless remove` anything you stood up to try something.
 
 ## Rules
@@ -109,10 +141,10 @@ zod 3 the tools appear in `tools/list` with empty input schemas while
 Keep `@modelcontextprotocol/server` and `zod` in `dependencies` — packaging
 strips `devDependencies` from the artifact.
 
-**Write the current (2026-07-28) SDK idioms.** Elicitation is
+**Write the 2026-07-28 revision's SDK idioms.** Elicitation is
 `inputRequired({ inputRequests })` plus `acceptedContent(...)` on the retry, not
-the push-style `elicitInput()`. Details and the rest of the post-training-cutoff
-surface are in `references/server-code.md`.
+the push-style `elicitInput()`. Details, and the rest of the SDK v2 surface that
+older examples predate, are in [references/server-code.md](references/server-code.md).
 
 **Enforcement is yours; discovery is advertisement.** The Framework never
 verifies tokens. `authorizer` rejects at the gateway before the invoke, your
@@ -124,27 +156,50 @@ keys are independent; with neither, the endpoint is public and nothing warns.
 **Evidence, not vibes.** Never call a server working from reading the config.
 Trust an observed JSON-RPC result, a status code, or a log line.
 
-**Dev Mode does not serve MCP servers in this release.** Under `serverless dev`
-the packaging integration stands down and warns; deploy normally to exercise a
-server.
+**Dev Mode serves MCP servers.** Under `serverless dev` your local module
+answers the deployed endpoint, with access control and discovery still in
+force; responses and progress stream as deployed, and stopping the session
+restores the deployed server: [references/dev-mode.md](references/dev-mode.md).
+The `serverless-dev-mode` skill covers the session itself.
 
 **Don't hand-wire what the Framework wires.** Your own `http` event, streaming
 handler or discovery route around an `mcp` server duplicates work already
 done — and an `http` event on an MCP route's path is rejected outright.
 Per-server `vpc`, `layers`, `provisionedConcurrency` and `role` are not
-configurable in this release.
+configurable; the provider-level settings apply to MCP servers.
 
 Use plain `functions` with `http` events for ordinary request/response APIs —
 reach for `mcp` when AI clients speak MCP to your tools.
 
+## Gotchas
+
+- A tool registered without `inputSchema` receives the context as its only
+  argument, so an `(args, ctx)` callback reads `ctx` as undefined: give every
+  tool one, `z.object({})` for no inputs ([references/server-code.md](references/server-code.md)).
+- An elicitation handler must check for a declined answer before asking
+  again, or the client re-prompts forever ([references/server-code.md](references/server-code.md)).
+- A string `authorizer` compiles as a `TOKEN` authorizer, which gets only
+  `event.authorizationToken` and no headers; use the object form with
+  `type: request` when the function reads headers ([references/config.md](references/config.md)).
+- Adding the first server to a service whose endpoints are `httpApi` events
+  creates a second API and hostname: tell the user ([references/config.md](references/config.md)).
+- Requests need the `mcp-protocol-version` and `mcp-method` headers, plus
+  `mcp-name` on `tools/call`, `resources/read` and `prompts/get`, alongside
+  the `_meta` envelope ([references/testing.md](references/testing.md)).
+- `claude mcp add … --header "…"` needs `--` before the name and URL
+  ([references/testing.md](references/testing.md)).
+
 ## References
 
-- `references/config.md` — read when writing or changing the `mcp` block, or
+- [references/config.md](references/config.md) — read when writing or changing the `mcp` block, or
   when choosing between `state: true` and a key of your own.
-- `references/server-code.md` — read when writing or reviewing the server
+- [references/server-code.md](references/server-code.md) — read when writing or reviewing the server
   module itself.
-- `references/troubleshooting.md` — read on any failure, symptom first.
-- `references/testing.md` — read when verifying a deployment.
+- [references/troubleshooting.md](references/troubleshooting.md) — read on any failure, symptom first.
+- [references/testing.md](references/testing.md) — read when verifying a deployment.
+- [references/dev-mode.md](references/dev-mode.md) — read when developing a server under `serverless dev`.
+- `serverless agent docs providers/aws/guide/mcp` — the full reference for the
+  `mcp` block, for anything these files do not cover.
 
 Deployable examples, minimal through OAuth behind a custom domain, live at
 `https://github.com/serverless/examples/tree/v4/mcp`.
