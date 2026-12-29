@@ -1,0 +1,20 @@
+# Basic ImageUpdater CR Example
+# Minimal configuration to get started with ArgoCD Image Updater
+#
+# Applications are looked up in the namespace of this resource.
+# The check interval is a controller setting (IMAGE_UPDATER_INTERVAL, default 2m).
+---
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: basic-updater
+  namespace: argocd
+spec:
+  # Applications to monitor
+  applicationRefs:
+    - namePattern: "my-app"  # Exact match
+      images:
+        - alias: "app"
+          imageName: "myregistry.example.com/myapp"
+          commonUpdateSettings:
+            updateStrategy: "semver"  # Use semantic versioning
