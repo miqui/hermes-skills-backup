@@ -1,7 +1,7 @@
 ---
 name: serverless-framework
 description: "Build and deploy AWS apps with Serverless Framework v4."
-version: 1.0.0
+version: 1.0.1
 author: Serverless Inc., adapted by Hermes Agent
 license: MIT
 metadata:
@@ -36,7 +36,8 @@ metadata:
 >   "remove:personal-stage": "case ${STAGE:-$USER} in ''|dev|staging|prod) echo 'Refusing shared stage' >&2; exit 1;; esac; serverless remove --service=api,worker --stage ${STAGE:-$USER}"
 >   ```
 >
-> - **`development-workflow.md`, steps 1 and 2:** `serverless dev` uses the deployed environment variables, IAM role and events, not those in `serverless.yml`. On a stage that is already deployed, run `serverless deploy --stage <you>` after changing them and before starting the session. If a session is running, stop it, deploy, and start it again.
+> - **`development-workflow.md`, steps 1 and 2:** `serverless dev` uses the deployed environment variables, IAM role and events, not those in `serverless.yml`. On a stage that is already deployed, deploy after changing them and before starting the session. If a session is running, stop it, deploy, and start it again.
+> - **Deploying a personal stage (also step 4 under "First deploy of a service"):** `serverless deploy --stage <you>` is for a single-service project. At the root of a Compose project it deploys every service, including the data services, which can create a second, billable database. There, run `npm run deploy:personal-stage`, which names only the app services, with the guard above.
 > - **`development-workflow.md`, VPC functions:** the check needs the function name: `serverless invoke -f <name> --stage <you>`.
 > - **`multi-service.md`, shared event bus:** a personal stage that subscribes to the `dev` bus gets matching events from every stage that publishes there. Put the stage in the event and filter on it in `pattern` before testing anything with side effects.
 > - **`python.md`, Linux wheels without Docker:** pip checks dependency conditions such as `sys_platform == "linux"` or `python_version` against your machine, not Lambda, whatever `--platform` and `--python-version` say. It can leave out a dependency without an error. Use `dockerizePip: true` when dependencies have such conditions.
