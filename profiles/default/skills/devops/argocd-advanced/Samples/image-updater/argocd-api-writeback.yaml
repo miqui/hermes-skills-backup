@@ -1,0 +1,53 @@
+# ArgoCD Write-Back Configuration (no Git commits)
+# Changes the Application resource in the cluster through the Kubernetes API
+# Useful for testing or when Git write-back is not required
+---
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: api-writeback-updater
+  namespace: argocd
+spec:
+  # Default method when writeBackConfig is not specified
+  writeBackConfig:
+    method: argocd
+
+  applicationRefs:
+    - namePattern: dev-*  # Development applications
+      images:
+        - alias: app
+          imageName: myregistry/app:main
+          commonUpdateSettings:
+            updateStrategy: digest  # Track mutable tag
+---
+# When to use this write-back method:
+# - Quick testing and development
+# - Applications where GitOps audit trail is not required
+# - Temporary overrides
+#
+# When to use Git write-back instead:
+# - Production environments (audit trail)
+# - GitOps best practices compliance
+# - Permanent, version-controlled changes
+# - Multiple environments from same repository
+---
+# Feature branch builds
+# The check interval and concurrency are controller settings
+# (IMAGE_UPDATER_INTERVAL, MAX_CONCURRENT_APPS), not fields of this resource
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: feature-updater
+  namespace: argocd
+spec:
+  applicationRefs:
+    - namePattern: feature-*
+      images:
+        - alias: app
+          imageName: dev.registry.example.com/app
+          commonUpdateSettings:
+            updateStrategy: newest-build
+            allowTags: "regexp:^feature-.*"  # Feature branch builds
+---
+# Note: These updates are not persisted in Git. They are lost if the
+# Application resource itself is re-created or synced from Git.
