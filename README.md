@@ -12,10 +12,6 @@ records a SHA-256 hash and size for every file. It never records hostnames,
 absolute source paths, OS details, or credentials — it is safe to copy, diff, or
 hand to someone else.
 
-> **Moving to this layout:** `profiles/` arrives in the next pull request. Until
-> then there are no snapshot tags and skill updates are paused. The existing
-> folders in `snapshots/` can still be restored and published.
-
 ## Requirements
 
 - Python >= 3.9
@@ -79,8 +75,9 @@ exactly like every profile file — a tampered, missing, or untracked
 `skills-corpus.json` fails verification, it is never silently exempted.
 Only the `default` profile is summarized; named profiles are out of scope
 for this artifact. For a tag, `modifiedAt` is the date the skill last changed on
-`main`. That needs the full git history, so building the corpus fails in a
-shallow clone.
+`main`. Skills unchanged since they moved into `profiles/` keep the earlier date
+recorded in `initial-skill-dates.json`. This needs the full git history, so
+building the corpus fails in a shallow clone.
 
 Hidden/internal top-level entries under each skills directory (e.g.
 `.curator_backups`, `.hub`, `.usage.json`) are excluded — these are Hermes

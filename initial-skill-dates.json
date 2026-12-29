@@ -1,0 +1,1092 @@
+{
+  "skills": {
+    "apple/macos-computer-use": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "2b9da0af492c53e999c48a78121afaa25c3f4145"
+    },
+    "autonomous-ai-agents/antigravity-cli": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "abb85618c907d4efa7e80ba3c8c2167e6bb91af8"
+    },
+    "autonomous-ai-agents/building-agents-with-sdks": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "ead7c95a50266ecffed161277bf8b06608551499"
+    },
+    "autonomous-ai-agents/claude-code": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "900cb788b5dff7d61e070928b8a3721aa42a4527"
+    },
+    "autonomous-ai-agents/codex": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "75226916903dcd3da3e54b4a6bdee33e7a7ba6aa"
+    },
+    "autonomous-ai-agents/computer-use": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "8dbaa47d2de387daf41206dc53b90fb889891a3a"
+    },
+    "autonomous-ai-agents/crewai": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "aa371b016669aaf19dbe244982738d9ca2a1730d"
+    },
+    "autonomous-ai-agents/hermes-agent": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "e7b27616d4c8eced6047daf6ef1da7e7ae705ca6"
+    },
+    "autonomous-ai-agents/hermes-multi-model-routing": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "b19a2b176bd8cdc0ed799618734a6d7ef1464f0e"
+    },
+    "autonomous-ai-agents/kanban-codex-lane": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "3cc4be0ad78ec48059cbd3dd112a0e947fffb248"
+    },
+    "autonomous-ai-agents/merge-reconciler": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "f2d87ba0b8dfde0dee79fe5b3f0c010721c184eb"
+    },
+    "autonomous-ai-agents/opencode": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "a878e317da517608006ef13a898d1ab773829af7"
+    },
+    "autonomous-ai-agents/secure-agent-skills": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "0732cd89ffb6078bdec3b57919a07982b0ca2f0e"
+    },
+    "autonomous-ai-agents/skill-corpus-ingestion": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "007984a85a3eabed79bf3791d5db0ea32bb54901"
+    },
+    "autonomous-ai-agents/skill-import-governance": {
+      "modifiedAt": "2026-08-13T15:31:01.000Z",
+      "tree": "f54b4a36b9225a4d7bad6fc09755ef7e0b5b9520"
+    },
+    "autonomous-ai-agents/skill-security-review-gates": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "733d65d890db0df195db158afd1123dc43844b14"
+    },
+    "creative/architecture-diagram": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "ef341eda975e4b1f96babced447db85045885f4d"
+    },
+    "creative/ascii-art": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "2f2b39c2f7b1254233e48e5575970671531cfac9"
+    },
+    "creative/ascii-video": {
+      "modifiedAt": "2026-08-13T21:10:44.000Z",
+      "tree": "86ae256483b10402fd551913c98801df4f0e72e8"
+    },
+    "creative/baoyu-article-illustrator": {
+      "modifiedAt": "2026-08-13T21:10:44.000Z",
+      "tree": "f203791ed3443d694c258b99aba1887b3cd7b9e7"
+    },
+    "creative/baoyu-comic": {
+      "modifiedAt": "2026-08-13T21:10:44.000Z",
+      "tree": "90617f935b6a7c77129133d7e607ed8dd3c5582c"
+    },
+    "creative/baoyu-infographic": {
+      "modifiedAt": "2026-08-13T21:10:44.000Z",
+      "tree": "6957b2b9892541b79292532727b786b7029c57a9"
+    },
+    "creative/claude-design": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "4db7b79c54335e3d829af2ab4dde77ef6907da37"
+    },
+    "creative/comfyui": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "75b7f5c025df05a4c401cda282eccf5ecc37d2a9"
+    },
+    "creative/creative-ideation": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "f5a42f9af07b40e0fb182ea53d8b2829bb1b6662"
+    },
+    "creative/design-md": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "90abc370d9748e759e957e359f8c0edff956f305"
+    },
+    "creative/excalidraw": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "92b0b9d8708f5536ea7a088f93a33e73cf141f81"
+    },
+    "creative/humanizer": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "bdc0a20bff83e7ac657b95e5de9d4bb2357ca88f"
+    },
+    "creative/manim-video": {
+      "modifiedAt": "2026-08-13T21:10:44.000Z",
+      "tree": "ac965799e391216f783b08d27bbdee932cc6398e"
+    },
+    "creative/p5js": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "243ca6d1215a4b3d7d9404b719b31694b997982a"
+    },
+    "creative/pixel-art": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "dc0eb03b41459903b915f14704c156b27cfe0026"
+    },
+    "creative/popular-web-designs": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "59706d182ac7a45d35eddcc4926e3121abe3a529"
+    },
+    "creative/pretext": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "6d8d982bb7bc187d02e26dda3c4bbecb105243ea"
+    },
+    "creative/sketch": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "089397ddbf169801d34380584a93dbaea3c4095e"
+    },
+    "creative/songwriting-and-ai-music": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "9dba5ddbdcf238150bbe95181d8b05f9e3ccf2aa"
+    },
+    "creative/touchdesigner-mcp": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "915e2dd38196e67dc53b93249b85599c233385ab"
+    },
+    "data-science/jupyter-live-kernel": {
+      "modifiedAt": "2026-12-26T21:18:00.000Z",
+      "tree": "d81fc1e753c1fb9755b987f0cf46b79401b18698"
+    },
+    "devops/argo-workflows": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "b28852f976fa75365deb05b11b3aa59804935986"
+    },
+    "devops/argocd": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "05b4c84df66eca31dcdef317a1768221fabf36b6"
+    },
+    "devops/argocd-advanced": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "234fe300d8925efaafe0db3d4780b921ef98c0a7"
+    },
+    "devops/argocd-advanced/References/ArgocdClusterBootstrapping": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "f35969eeedbca895fd49e2620efbf3fc93d9405e"
+    },
+    "devops/argocd-advanced/References/ArgocdImageUpdater": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "4d58eacba97e053b9eb0487efa737dda5bfb3807"
+    },
+    "devops/bash-defensive-patterns": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "b4639a592e90b774f4961852b7b4648ec3584ebc"
+    },
+    "devops/cloud-instance-operations": {
+      "modifiedAt": "2026-08-13T21:10:44.000Z",
+      "tree": "6d08bfa8ee0a86bacb0987fe3ef7327f1304c65d"
+    },
+    "devops/corpus-change-governance": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "dee7307c5732214277acebb01a8170f977486ca3"
+    },
+    "devops/deployment-engineer": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "9d5a69da5745ceefd791a137a70f8987d85abc27"
+    },
+    "devops/deployment-pipeline-design": {
+      "modifiedAt": "2026-12-27T18:44:31.000Z",
+      "tree": "79f33e74d3b9d192b5710a105c795a45cfda84c7"
+    },
+    "devops/git-workflow-automation": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "e1b23cf31891962657579240984415d290a3d4a5"
+    },
+    "devops/hsb-skill-pr-delivery": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "822c70698bfba83e5e898f4d1550ebb28897072b"
+    },
+    "devops/kanban-orchestrator": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "e5170daec35a491f69460160593b73fbf3bab608"
+    },
+    "devops/kanban-worker": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "6817664fb467468dfdd2e39c0a3f7e3840e936fa"
+    },
+    "devops/kubernetes": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "e3c86796639e200ac4a30fd78a8f93e0c824044c"
+    },
+    "devops/linode-instance-operations": {
+      "modifiedAt": "2026-08-08T19:50:45.000Z",
+      "tree": "d822c565377bfb33d793eff68dee22fd9260d7e4"
+    },
+    "devops/shellcheck-configuration": {
+      "modifiedAt": "2026-12-27T18:44:31.000Z",
+      "tree": "ef3dd32b0bf901e2659a04aef464587a83469dd8"
+    },
+    "devops/webhook-subscriptions": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "00af1aca38fcf4768adf6ee0f0d583222e71db04"
+    },
+    "email/himalaya": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "eb3fd363cfcf281169fb0f0b7c5b9d7475b6513f"
+    },
+    "github/codebase-inspection": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "0262abb8b15c6c3e8605ec5656d48ac723e9be20"
+    },
+    "github/github-actions-ci": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "af284b59cbad945dcae0cb1d91ab10472e14bf18"
+    },
+    "github/github-actions-workflow-security-review": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "9d2326755bda7e6d07a301f630f79210358033ab"
+    },
+    "github/github-auth": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "8d4e0f21ec1b91a1c2c44c72e8b496e36c8f3e8e"
+    },
+    "github/github-code-review": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "ffc6d64628862d316e7155fab1a90a71b8003895"
+    },
+    "github/github-issue-to-pr": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "5bfb7a1e7ffe2f5030bb5d0fa9838bdf46750f2a"
+    },
+    "github/github-issues": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "8071a59858fd163ba03276f58e91dc995867e840"
+    },
+    "github/github-pr-workflow": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "e21fd8d3743c708e429abe34c4c020cf55c6c98d"
+    },
+    "github/github-repo-management": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "ecfb69e8a5373f47cdf733ff911a2c51209ee8f9"
+    },
+    "github/pre-pr-duplicate-conflict-check": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "809151b7bd8091868336754fa3bf46e950e9342c"
+    },
+    "iac/ai-generated-iac-governance": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "3eef843a3f79006b7816173dce70d28da94489a8"
+    },
+    "iac/amazon-bedrock": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "5ffaa1c0df7e9891cf8c6015a433a5b3a2719755"
+    },
+    "iac/ansible": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "a14be46cd716857faa14353cfbb61ca96dc102b9"
+    },
+    "iac/aws-agentic-ai": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "df1cb0466f30f2272033fa2493d1e93f5a80fd33"
+    },
+    "iac/aws-storing-and-querying-vectors": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "3f2223a45c3efa0ded33ef8691a43dc1d0d5b631"
+    },
+    "iac/cicd-automation-workflow-automate": {
+      "modifiedAt": "2026-12-27T18:44:31.000Z",
+      "tree": "ac8ebc228076a84ee3418b1f8e8dffece1acb9e8"
+    },
+    "iac/cloud-architect": {
+      "modifiedAt": "2026-12-27T18:44:31.000Z",
+      "tree": "680bd3f516a7eab0c89508e93edb8d01bdb34aa7"
+    },
+    "iac/cloud/aws/aws-amplify": {
+      "modifiedAt": "2026-12-29T14:10:54.000Z",
+      "tree": "fbcad76ecf08833654948378929e63de278090bf"
+    },
+    "iac/cloud/aws/aws-billing-and-cost-management": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "e07f168fc2726c2480a686eedcaec55c796c59e3"
+    },
+    "iac/cloud/aws/aws-cdk": {
+      "modifiedAt": "2026-12-29T14:10:54.000Z",
+      "tree": "a33dc0b7489c3131e695e9fc5b5340382d5959c7"
+    },
+    "iac/cloud/aws/aws-cdk-blocks": {
+      "modifiedAt": "2026-12-29T14:10:54.000Z",
+      "tree": "ac15c4862646c62bf3197784bcffcfd8e9633b2d"
+    },
+    "iac/cloud/aws/aws-cleanrooms": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "e4192de9a93ef40f0cfc5552e0f0064049f7731a"
+    },
+    "iac/cloud/aws/aws-cloudformation": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "d296ab037ffc239a62f5a0aceff281ca29bc8c1b"
+    },
+    "iac/cloud/aws/aws-configuring-vpc-endpoints-for-private-aws-service-access": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "7b81f559248142cb9764882274c14c255ac6d817"
+    },
+    "iac/cloud/aws/aws-connecting-lambda-to-api-gateway": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "bdd7f44515ad8c30afde0fe01bd4d60b0149eca5"
+    },
+    "iac/cloud/aws/aws-connecting-lambda-to-dynamodb": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "1618cdc93044427155e8e3623c2be75ea9a47fb3"
+    },
+    "iac/cloud/aws/aws-connecting-to-data-source": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "146c758a5605beacb1b8e0169b253ae4cced4f4d"
+    },
+    "iac/cloud/aws/aws-connecting-vpcs-with-peering": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "ae9716691b59c73727d64d0b840cbbd576b89ed4"
+    },
+    "iac/cloud/aws/aws-containers": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "f610b29f60cfc3180e8269052f8c3ba06737f235"
+    },
+    "iac/cloud/aws/aws-creating-amazon-aurora-db-cluster-with-instances": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "90c42b76d64346e486d4425f3d211fdff0b6e76e"
+    },
+    "iac/cloud/aws/aws-creating-api-gateway-stage": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "0f81d4b98c5276febfebeaf0da345c46bcf897f9"
+    },
+    "iac/cloud/aws/aws-creating-data-lake-table": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "b58b31872520d35970b92f2247b9cf32e613be77"
+    },
+    "iac/cloud/aws/aws-creating-ec2-image-builder-pipeline": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "214a5cfa21eb04f7aab5b3d09bac1b1622184b29"
+    },
+    "iac/cloud/aws/aws-creating-production-vpc-multi-az": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "7fe7320551e4615d2b08bcb40f67021bd8f9f7a9"
+    },
+    "iac/cloud/aws/aws-creating-secrets-using-best-practices": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "56c4037dd1cf225dc3815e4b1465163b9055774e"
+    },
+    "iac/cloud/aws/aws-debugging-lambda-timeouts": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "6e8659a2d18f44f4a13f3b1f9fd3875402f024a5"
+    },
+    "iac/cloud/aws/aws-enabling-lambda-vpc-internet-access": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "4835a8ffcafc4b49d6a4618e4bc81e4a241beb25"
+    },
+    "iac/cloud/aws/aws-exploring-data-catalog": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "c09a027204dda05e80adabacf8b2af0a7f896fec"
+    },
+    "iac/cloud/aws/aws-exporting-rds-to-s3": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "90f74111f6dcbf7e66c7a2d210515631317d6d0c"
+    },
+    "iac/cloud/aws/aws-finding-data-lake-assets": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "1f0a80c830ebc38965645a230712c957b319f4d5"
+    },
+    "iac/cloud/aws/aws-iam": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "101c1261124ba82627654cf9989ebdf5ce0b791d"
+    },
+    "iac/cloud/aws/aws-ingesting-into-data-lake": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "9128c9b6662a39b71e897ea84e6ca73a18e5c904"
+    },
+    "iac/cloud/aws/aws-launching-ec2-instance-with-best-practices": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "0689bc02ff5cc3ea0e68897332a825e4e442941e"
+    },
+    "iac/cloud/aws/aws-messaging-and-streaming": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "14c5d6d0e93c45c4f635eebba509e83ef472ec21"
+    },
+    "iac/cloud/aws/aws-observability": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "135c2cf2bc60478544a174ed785984318fa80a48"
+    },
+    "iac/cloud/aws/aws-querying-data-lake": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "f4e8a6fc57d5d6c497ef63998b83a91b55f4cbcc"
+    },
+    "iac/cloud/aws/aws-routing-traffic-with-route53-and-cloudfront": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "279361d05d2c7bec38ff02f6d8390a09d3b7a9b7"
+    },
+    "iac/cloud/aws/aws-securing-s3-buckets": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "41051166d0e428a7fb8d9e81fc8687df85b3dc81"
+    },
+    "iac/cloud/aws/aws-serverless": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "f29d0c6efa57d0f408fdc9bd2983d4f9bd7571ef"
+    },
+    "iac/cloud/aws/aws-setting-up-cloudtrail-multi-region": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "94ee96cdc3fb1dd0a24baaaa7549f6085e2bf539"
+    },
+    "iac/cloud/aws/aws-setting-up-cloudwatch-alarm-notifications": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "138ff71fc2875834fbbaac941e7d14c759a161a0"
+    },
+    "iac/cloud/aws/aws-setting-up-ec2-instance-profiles": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "72146e24ed52261263b6d11d7513b27f28ce81b6"
+    },
+    "iac/cloud/aws/aws-transform": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "6598e202720be3edfece6145d2c2e7adae601b6d"
+    },
+    "iac/cloud/aws/aws-troubleshooting-application-failures": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "78b743fcce7b51d2903800e7563de0ee2df65f01"
+    },
+    "iac/cloud/aws/aws-troubleshooting-efs": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "80a2fc77582b5e78a7e3729a4c8b8faddb7cf1d9"
+    },
+    "iac/cloud/aws/aws-troubleshooting-s3-files": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "2e8f2d019100858b9351887f40557c6c3cc0f041"
+    },
+    "iac/cloud/aws/cdk-patterns": {
+      "modifiedAt": "2026-12-29T14:10:54.000Z",
+      "tree": "880581877cb2610c59032e22d2d66941b902f1c0"
+    },
+    "iac/cloud/gcp/gcp-cloud-functions": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "552de05a8cde1bc75518f2fa8ce9af53e20bcc07"
+    },
+    "iac/cloud/gcp/gcp-cloud-run-compute": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "4f61eac84dd5daf2c2eb90dbe270a51523e0353f"
+    },
+    "iac/cloud/gcp/gcp-cloud-sql": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "e3090ef32677612094b1dd6f52e12f379f6b83a3"
+    },
+    "iac/cloud/gcp/gcp-gke": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "e6669d774f71b233693cb6acce57793dcd70c01e"
+    },
+    "iac/cloud/gcp/gcp-iam-auth": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "e6cb08032535e6afaab47970da44f35f55bc540b"
+    },
+    "iac/cloud/gcp/gcp-networking": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "284831a3ebda887f08d0b07bb11487940f948568"
+    },
+    "iac/cloud/gcp/gcp-observability-cost": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "e1ecb375c00908f629c4535ebe8485a26fd5315a"
+    },
+    "iac/cloud/gcp/gcp-pubsub": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "279ba5c9d7a8a10745ec9d5342a8d75bf617b003"
+    },
+    "iac/cloud/gcp/gcp-storage-secrets-bigquery": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "788be9775e0e90e2bfed033440483c2dd2b2c0b5"
+    },
+    "iac/crossplane": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "e697eafc24b97fea257d463bc1920bf202231d77"
+    },
+    "iac/serverless-mcp": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "3d385fa2d8e9e605d089b6f37ecdaf8739fb9d7a"
+    },
+    "iac/terraform-infrastructure": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "83c4e3299ff453579def5ad1647f1eb4cc3ce037"
+    },
+    "iac/terraform-module-library": {
+      "modifiedAt": "2026-12-27T18:44:31.000Z",
+      "tree": "398632d9eb6952915f3764c0ebca1d1373905237"
+    },
+    "iac/terraform-skill": {
+      "modifiedAt": "2026-08-13T21:10:44.000Z",
+      "tree": "c2464376d7509f228cf3cc45ed65c7767f1aa518"
+    },
+    "local-utils/macos-cleaner": {
+      "modifiedAt": "2026-12-27T18:44:31.000Z",
+      "tree": "0cbed93a4e77a14921daace11670be7bdcecbbfc"
+    },
+    "mcp/aws-mcp-setup": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "a42e78448b76cdfa0575566061ef0efdc0ef1f4f"
+    },
+    "mcp/fastmcp-http-python-docker-server": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "96631433438939b8a2ddffdd81450b3ebbd63811"
+    },
+    "mcp/mcp-typescript-server": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "61be2e5362d7a7307b8cb0d156aeb59e4e7bc368"
+    },
+    "mcp/mcpjam-inspector": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "ee7aa7f09f8066f03e10f74dd847421056cd81b1"
+    },
+    "mcp/native-mcp": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "69bc25eda9a953c3da9f1e08cd53d98df09a4776"
+    },
+    "media/gif-search": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "6b66816ef99990600861a2896a04ce74be770e23"
+    },
+    "media/heartmula": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "b3b1bbb9b41d50a3fd1cb44306a732fefa08ee8f"
+    },
+    "media/songsee": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "be2576bbf7da84c494d85945310749e2e1eecabf"
+    },
+    "media/spotify": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "5a20a53428dec5d50beb73c5c4b5a927877852c8"
+    },
+    "media/youtube-content": {
+      "modifiedAt": "2026-08-13T21:10:44.000Z",
+      "tree": "562fd35a17f8919f45f4bded12e8d809569d92e5"
+    },
+    "mlops/ai-engineer": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "4ac256e3ce24d50fae930e8cd5d636ef6a66381b"
+    },
+    "mlops/ai-engineering-toolkit": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "70a6f25fb2bfa090da6dcf16597869ac2efcc6f7"
+    },
+    "mlops/evaluation/evaluating-llms-harness": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "fdee34c7c87e40b486eb85fb1c1f89d0fe823cf1"
+    },
+    "mlops/evaluation/weights-and-biases": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "d59c7bba53ad2f4e91cbdf9dcd3829d7e0465f96"
+    },
+    "mlops/huggingface-hub": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "ce3e6c008dc7e3c9c738e008f1c8be61d1440640"
+    },
+    "mlops/inference/llama-cpp": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "df10eb000ffea90a14c4541218c94cbcae35ab86"
+    },
+    "mlops/inference/obliteratus": {
+      "modifiedAt": "2026-12-27T18:44:31.000Z",
+      "tree": "8fae522088681fa4ded622dc4b58e055bcf9d24d"
+    },
+    "mlops/inference/outlines": {
+      "modifiedAt": "2026-12-26T21:18:00.000Z",
+      "tree": "b18bb9c67657e2ead24fd688ba3f398101595a23"
+    },
+    "mlops/inference/serving-llms-vllm": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "3096111f3ca61a0eadd10a9b8627961783531576"
+    },
+    "mlops/models/audiocraft": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "efdb702c11408adcb3c1c5226d3de0e4da780f58"
+    },
+    "mlops/models/segment-anything": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "f1d03cf5cb2387c8fd6fabe8f72e46c2adb2db3e"
+    },
+    "mlops/multimodal-message-routing": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "0dd17b008a43b09c4211d4e071d514d36d464f1e"
+    },
+    "mlops/research/dspy": {
+      "modifiedAt": "2026-12-26T21:18:00.000Z",
+      "tree": "2906042652ed92a7497e4418e35ae479d0dc5817"
+    },
+    "mlops/training/axolotl": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "84c76d63f0dff47644740ee22f26ce31a2116fe9"
+    },
+    "mlops/training/trl-fine-tuning": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "19bfe4c4f576efdb6edc453a72b02ab4920c9537"
+    },
+    "mlops/training/unsloth": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "84783d72917143f515c80342290fe1ccec42a83e"
+    },
+    "mlops/typesafe-jev-decisions": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "5c7ad81a82c235c357bb540da5bf025359a5caee"
+    },
+    "note-taking/obsidian": {
+      "modifiedAt": "2026-08-13T21:10:44.000Z",
+      "tree": "7c0773d54c0ff75b944214cbe76e7e1cc3b2ac54"
+    },
+    "note-taking/wiki-schema-ingestion": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "fa12d2d802c1ee4ca0226570538cbc34d2b7e9c0"
+    },
+    "productivity/airtable": {
+      "modifiedAt": "2026-08-13T21:10:44.000Z",
+      "tree": "e6962f64b8df754bc8b9e54a0d8aa6a6f1e2307a"
+    },
+    "productivity/caveman": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "2787c55d6e90b4b31aeab830f9b8c45f44655fde"
+    },
+    "productivity/docx": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "6a6d5bc82a48e33de0728fd428dfe3c7cb923b5e"
+    },
+    "productivity/drawio-workflow-diagrams": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "da03ff8ec8da9ac20d8e70d09ba000346a120f21"
+    },
+    "productivity/google-workspace": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "fc8f2182c48d66f244f03740113e0758275532b9"
+    },
+    "productivity/linear": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "1b0665b7a8e99a661a35f6bd1c285c14f84826b4"
+    },
+    "productivity/maps": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "f855b114c6be253274d7d81e90299682814384d9"
+    },
+    "productivity/nano-pdf": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "736d7175a5305bdeea7a495accea21621c330a68"
+    },
+    "productivity/notion": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "0dab0bce9799acce8f6c0f994410a3bcf5d270c8"
+    },
+    "productivity/ocr-and-documents": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "9ee3e342e6cecdd8961b12956f853fd5e7a84d51"
+    },
+    "productivity/pdf": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "85ca0749506ab6171347788b0d058e687fb7ed4f"
+    },
+    "productivity/petdex": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "7f831c413c109ad178dd684c027bd2ba1e58ca69"
+    },
+    "productivity/powerpoint": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "80e4deb09888910204f83745f0272174e939444e"
+    },
+    "productivity/session-librarian": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "25b5e146592b14726536f351783415376135e330"
+    },
+    "productivity/slack-communication": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "7f7e96ffbf8ef78fe2f00236a1087b1bcd8e2606"
+    },
+    "productivity/teams-meeting-pipeline": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "ae0585736592f83f7890e2f7170c4cf7bdc0a3e6"
+    },
+    "productivity/xlsx": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "3937302f872c6943de679c3bf0a7a2c752e56160"
+    },
+    "red-teaming/godmode": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "276b8be50b6de8a3097cb8b6a2d5a30f6125fd63"
+    },
+    "research/api-research-in-sandboxed-shell": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "0f76bd494a87363ae948ff2f95930e3fe8f36770"
+    },
+    "research/arxiv": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "c94c8e20b50879980404f519d1c01356c48bf014"
+    },
+    "research/blogwatcher": {
+      "modifiedAt": "2026-08-13T21:10:44.000Z",
+      "tree": "bc4f8c38e3ce71587ffc2e79104563635e0fc3df"
+    },
+    "research/domain-intel": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "6e53c72533816f6b5ecc444da2fc06bfdc9d2641"
+    },
+    "research/ga-restaurant-inspections": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "3f3b39fc6d1e01d2e9cbbf44645ef70cdcb9baca"
+    },
+    "research/grounded-citations": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "bb817657424d26998061962142dda1fe95fd4062"
+    },
+    "research/llm-provider-capability-research": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "4e79c9c5b65ea879fe759df4ec78b7d665a45a21"
+    },
+    "research/llm-wiki": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "491a4ba88477dd870379b0c10fe1751153b56d7c"
+    },
+    "research/polymarket": {
+      "modifiedAt": "2026-08-13T21:10:44.000Z",
+      "tree": "b64441dae2eddc1d97ef6eba49cebd70e3e1f360"
+    },
+    "research/public-data-sourcing": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "fad2086eaa4f4006fefe6f7e9e1d34f8dfa5547b"
+    },
+    "research/research-paper-writing": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "97facc0ad8790e9c57eaee72b7911210bd32e953"
+    },
+    "smart-home/openhue": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "077a5e0e660d1cc1925b23fad55a12ca4eab6728"
+    },
+    "social-media/xurl": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "e6e822d02bccbb497deadf82ec2087091e51ac0e"
+    },
+    "social-media/yuanbao": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "cad44e06f87cdf9de936930c927f1ff269d4d7fa"
+    },
+    "software-development/agents-md-repo-governance": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "61c5c59b283d8840562f9651d1e893dd5a816a5a"
+    },
+    "software-development/ai-benchmarks-site": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "1a99a8db17582524e03db2ae3969e7de947e5f87"
+    },
+    "software-development/api-governance": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "30544d46995694c662ec9816f2d8a71b4c278a6c"
+    },
+    "software-development/apollo-federation-graphos": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "c45be51ed78d8f0661aab980a1968ffcf57ed74e"
+    },
+    "software-development/application-authorization": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "6222a1a06dab5a75dff8e517ce21652b960d0f65"
+    },
+    "software-development/aws-sdk-js-v3-usage": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "8d853b74f1ad90d2a10e7a281720664463d9314a"
+    },
+    "software-development/aws-sdk-python-usage": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "4f241fcc5d2f557eb3ac4078c663863869e5cfb8"
+    },
+    "software-development/aws-sdk-swift-usage": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "36bd62bdba450cac3560b5fd29668ef312c9d5a9"
+    },
+    "software-development/building-and-testing": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "a6fc866fd30cc7d77bf159f0abd5eb03180844e3"
+    },
+    "software-development/bun-backend": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "b447696865a5b68c4edc519e2c14cecf9afc2bc2"
+    },
+    "software-development/chat-app-validation": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "23f9e22c14ce7ce44d528edcb33d4950b53ba9d0"
+    },
+    "software-development/checkpointed-project-kickoff": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "c71ef2438ca03d331d68d86f320b683d2e2a6b71"
+    },
+    "software-development/checkpointed-repo-publication": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "05867fb1ba90c1de3b263fa82679e4013d26817f"
+    },
+    "software-development/cloudflare-workers": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "8f1731475c9cfd10a0682c14862b75d3b2ae5992"
+    },
+    "software-development/code-performance-engineering": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "8796dc6f32369fcfdc93849333ab1542fc4ac20d"
+    },
+    "software-development/codebase-design": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "c3b47b5823d5510a84eada70d5db3695a7297dc6"
+    },
+    "software-development/coding-style": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "85403789f782035caa936a05c80e9f4761739a1a"
+    },
+    "software-development/debugging-hermes-tui-commands": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "322107b29d4969d0da2e61b435aef8242fbc070d"
+    },
+    "software-development/dogfood": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "03b9a77a9644714b43257583b65759783a2f2f97"
+    },
+    "software-development/event-driven-api-design": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "6586a6d40cccade52b0dbbc0c677d9e08a5d2d31"
+    },
+    "software-development/fastapi": {
+      "modifiedAt": "2026-12-27T18:44:31.000Z",
+      "tree": "919c3fa01580dc40ae4f6eaf47ef92f491b4351c"
+    },
+    "software-development/firecrawl": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "7fbe4ecbd0705a40c2064ae6a67e53677a257d72"
+    },
+    "software-development/github-pages-docs-sites": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "4520c0a4ceb2a8bef2f11756be5b7bf6cdcff1f4"
+    },
+    "software-development/github-pages-sites": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "dbbe7841a6ea316e96aa43f6fb8e7ca1d96ba98c"
+    },
+    "software-development/go-builder": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "9586e99c89b49cc050c792b9573204a14f290987"
+    },
+    "software-development/golang-coding-style": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "caea8439f02bd7030aeba8e5d2b9e7c323765b44"
+    },
+    "software-development/golang-concurrency": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "26ed94103a68ae643ec59347d3e0f1aab5b45069"
+    },
+    "software-development/golang-error-pattern": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "9b928c904a3b79c2c8f0c91312e6bdeb14481b66"
+    },
+    "software-development/golang-lint": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "04af9c3f3a782708138697f19a0920ab5280abb4"
+    },
+    "software-development/golang-openapi": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "9e996ea57ffbac7abf92ca143f29cd2d4ec39193"
+    },
+    "software-development/golang-security": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "2135cc52ac2f83841d31b86e3ee507b89c6795f4"
+    },
+    "software-development/golang-stretchr-testify": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "27e486ed305346a0024b234b0ebb4ee4e245306f"
+    },
+    "software-development/golang-testing": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "5620c4b854f3d236419de3cc6a6be1dfa122f458"
+    },
+    "software-development/golang-troubleshooting": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "525fe8030fcc3c62685750df7664bc521a60d673"
+    },
+    "software-development/graphql-api": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "e3e2b82264b4f71186642fa19be93ab075050a55"
+    },
+    "software-development/grpc-api": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "f4f6b173d7d325571c297b8ec2f21612723696ed"
+    },
+    "software-development/hermes-agent-skill-authoring": {
+      "modifiedAt": "2026-12-27T20:47:18.000Z",
+      "tree": "04fee4e17310ac82c4ec7df0a669a86ad9222fb6"
+    },
+    "software-development/hermes-s6-container-supervision": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "31043e1665335d9167d44cbd1e6d23baeea8cfa9"
+    },
+    "software-development/hono": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "7cb6377c37bdafdf4d89454fb191fda0e98235a2"
+    },
+    "software-development/idea-refine": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "e8b4052325825527dc09a4116b2b3691e4c944bc"
+    },
+    "software-development/inspecting-hermes-desktop-dom": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "c37b278aa2a05784091471894346039dca6b5c95"
+    },
+    "software-development/java-coding-standards": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "e29a747ae546e068da048348bb0a05f9f393b8c3"
+    },
+    "software-development/java-jvm-performance-debugging": {
+      "modifiedAt": "2026-08-08T19:50:45.000Z",
+      "tree": "57727f5249e1eb966fb68cea761004cceab19147"
+    },
+    "software-development/jekyll-github-pages-sites": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "94da4fbb911f6e23658c067773a02b1a746f04d4"
+    },
+    "software-development/llms-txt-maintenance": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "111f14464e7547e27d9c770353dea64a33738702"
+    },
+    "software-development/local-git-workflow": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "6412df90564f4cd5d1cbf38e0fbd8108a3bf89bc"
+    },
+    "software-development/nextjs": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "1548833e2678593b7fdf41ca7029f5f6abc259ad"
+    },
+    "software-development/node-backend": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "bf698ed8649efee9ed325c0249ec02e0d89f1465"
+    },
+    "software-development/node-backend/fastify-oauth": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "b6dfdff1519fab611058b1470aa02ff72987b0f8"
+    },
+    "software-development/node-inspect-debugger": {
+      "modifiedAt": "2026-08-07T01:19:45.000Z",
+      "tree": "6090ec37861e68a3d36db09df72210b84764ded7"
+    },
+    "software-development/openapi-api-designer": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "e1cc5f7ba40b4b1b9b9cf8c1e507151a4e1ac874"
+    },
+    "software-development/openapi-specification": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "2a2bca30ce00aa62728819bf234c52ef6d40b94d"
+    },
+    "software-development/openspec/openspec-apply-change": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "6e2db4cb444c6a293b147ba257565ed61e1979e1"
+    },
+    "software-development/openspec/openspec-archive-change": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "e7abdf90091088ecdb614a666752e6f2ce2fe5fe"
+    },
+    "software-development/openspec/openspec-explore": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "d2f0ddb08628846b12fa072fef1ebe2ee5ccf865"
+    },
+    "software-development/openspec/openspec-propose": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "82605ec0e2cbd6dddc9d117cca8dfe22e1509003"
+    },
+    "software-development/openspec/openspec-sync-specs": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "19dc2f74e91931899559c7e56cd96c5ffb8bc9a0"
+    },
+    "software-development/openspec/openspec-update-change": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "320a3472e564eecac6d54e1784ef007a7be26cb1"
+    },
+    "software-development/phase-gated-project-delivery": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "ba25812f8e734a370b476e4d9da48f7e9a76e278"
+    },
+    "software-development/plan": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "1d931d2de6e16b4679b37c3b04adc1df870fbad0"
+    },
+    "software-development/playwright-testing": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "be9830306544b88152e4373f3146e0b0177f6860"
+    },
+    "software-development/python-cli-patterns": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "6073243b7300480898b1157018598ee0166124bd"
+    },
+    "software-development/python-debugpy": {
+      "modifiedAt": "2026-12-26T21:18:00.000Z",
+      "tree": "7218a04ad26642116c9d7e051de6bc0e44033cad"
+    },
+    "software-development/python-dev": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "b4d975911ce6c4246f4e103ca573a4d382c2d793"
+    },
+    "software-development/python-dev/python-observability": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "d837e06dc1b56e92a3c5d5bba7cefb1df10bbe6f"
+    },
+    "software-development/python-dev/python-performance-optimization": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "e60e685b9338b8c45282746d13e8d661c01793d5"
+    },
+    "software-development/python-dev/python-type-safety": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "605d3e95b5aa2ccf65c73d6bd9f091ad8b7d0a86"
+    },
+    "software-development/requesting-code-review": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "aff2fbe5144b9ebe947f9b6ff6249a5e15b640d3"
+    },
+    "software-development/rust-best-practices": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "38436d239252539008900ecc944d7e5103e1c632"
+    },
+    "software-development/rust-best-practices/references/upstream": {
+      "modifiedAt": "2026-08-13T21:10:44.000Z",
+      "tree": "729c4b2c6982146271f540dce08284d693c46e93"
+    },
+    "software-development/secret-scan-triage": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "ed60704df368ddb24b4c6d7cdccfafdd28776bef"
+    },
+    "software-development/simplify-code": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "f94f72c4f89b3530bbd5fc652eb5c51a0e67ca5d"
+    },
+    "software-development/spec-compliance-review": {
+      "modifiedAt": "2026-08-13T15:31:01.000Z",
+      "tree": "5f626379bc0052090096103ed4b6f2298026ead9"
+    },
+    "software-development/spike": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "6776022c7713d5771de759411b389178b516bd4a"
+    },
+    "software-development/spring-boot-engineer": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "bec28d5cb7b2e945d3cc1ad8f0da38164c5b4951"
+    },
+    "software-development/sql-fundamentals": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "67d71cb5adcafab6453b0e516f8115db15370396"
+    },
+    "software-development/structured-decision-models": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "fcfca48e87e878a13f62299c7fa61f9cdc068f4d"
+    },
+    "software-development/subagent-driven-development": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "7a19e1422f33c1bee1fdb8b63cad427e6495db94"
+    },
+    "software-development/systematic-debugging": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "585018ec47dcbc97db1ee94261ff2627ea45aa56"
+    },
+    "software-development/test-driven-development": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "fc210c8f5cda82d78d4ff87aab6bb63f8eeba3fa"
+    },
+    "software-development/typescript": {
+      "modifiedAt": "2026-12-28T02:00:35.000Z",
+      "tree": "eb67ccdd125e2364d01f890ab9a5daec6c4bd02a"
+    },
+    "software-development/writing-plans": {
+      "modifiedAt": "2026-07-25T19:54:59.000Z",
+      "tree": "78f6b73c397f7a3928f1ad4130eba9735876a4c5"
+    },
+    "web/github-pages-jekyll": {
+      "modifiedAt": "2026-11-02T03:25:55.000Z",
+      "tree": "8e6b7f60c792dc35af5fd17248647b9df5717697"
+    }
+  }
+}
