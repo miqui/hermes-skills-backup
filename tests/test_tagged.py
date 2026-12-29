@@ -41,6 +41,16 @@ def test_only_the_changed_skill_gets_a_new_date(skills_repo: Path) -> None:
     }
 
 
+def test_wildcards_in_a_skill_name_are_literal(skills_repo: Path) -> None:
+    for name in ("al*", "alpha"):
+        (skills_repo / CATEGORY / name).mkdir()
+        (skills_repo / CATEGORY / name / "SKILL.md").write_text("x\n")
+    commit_all(skills_repo, "add", "2026-12-30T09:00:00+00:00")
+    (skills_repo / CATEGORY / "alpha/SKILL.md").write_text("changed\n")
+    commit_all(skills_repo, "edit", "2026-12-31T09:00:00+00:00")
+    assert gitsource.skill_modified_dates(skills_repo, "HEAD")["category-a/al*"] == "2026-12-30T09:00:00.000Z"
+
+
 def test_recorded_date_applies_until_the_skill_changes(skills_repo: Path) -> None:
     (skills_repo / "initial-skill-dates.json").write_text(json.dumps({"skills": {
         f"category-a/{name}": {

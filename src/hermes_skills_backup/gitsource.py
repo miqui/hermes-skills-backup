@@ -37,7 +37,7 @@ class GitSourceError(RuntimeError):
 def _git(repo: Path, *args: str, stdin: Optional[bytes] = None) -> bytes:
     try:
         # A personal log.showSignature setting would add lines to parsed output.
-        command = ["git", "-C", str(repo), "-c", "log.showSignature=false", *args]
+        command = ["git", "--literal-pathspecs", "-C", str(repo), "-c", "log.showSignature=false", *args]
         result = subprocess.run(command, input=stdin, capture_output=True)
     except FileNotFoundError as exc:
         raise GitSourceError("git is not installed or not on PATH") from exc
@@ -58,13 +58,18 @@ def _decode_path(raw: bytes) -> str:
         raise GitSourceError(f"File name is not valid UTF-8: {raw!r}") from exc
 
 
-def _reject_case_clashes(paths: Iterable[str]) -> None:
-    """macOS and Windows would keep only one of two names that differ by case."""
+def _reject_unportable_names(paths: Iterable[str]) -> None:
+    """Reject names that would lose or rename a file when restored on macOS or Windows."""
     seen: Dict[str, str] = {}
     for path in paths:
-        other = seen.setdefault(path.casefold(), path)
-        if other != path:
-            raise GitSourceError(f"File names differ only by case: {other} and {path}")
+        if "\\" in path:
+            raise GitSourceError(f"File names cannot contain a backslash: {path}")
+        parts = path.split("/")
+        for end in range(1, len(parts) + 1):
+            prefix = "/".join(parts[:end])
+            other = seen.setdefault(prefix.casefold(), prefix)
+            if other != prefix:
+                raise GitSourceError(f"Names differ only by case: {other} and {prefix}")
 
 
 def find_repo(path: Path) -> Optional[Path]:
@@ -138,7 +143,7 @@ def export_profiles(repo: Path, commit: str, dest: Path) -> int:
         entries.append((mode, blob, path))
     if not entries:
         raise GitSourceError(f"Commit {sha[:12]} has no profiles/ folder")
-    _reject_case_clashes(path for _, _, path in entries)
+    _reject_unportable_names(path for _, _, path in entries)
 
     # One batch call instead of one process per file.
     out = _git(repo, "cat-file", "--batch", stdin="".join(f"{blob}\n" for _, blob, _ in entries).encode("ascii"))
@@ -166,18 +171,29 @@ def export_profiles(repo: Path, commit: str, dest: Path) -> int:
     return len(entries)
 
 
-def _recorded_dates(repo: Path, sha: str) -> Dict[str, Dict[str, str]]:
-    """Dates of skills from before they moved into profiles/, or {} if the commit has no such file."""
-    if not _git(repo, "ls-tree", sha, "--", INITIAL_DATES_FILENAME):
-        return {}
+def _parse_recorded_dates(raw: bytes) -> Dict[str, Dict[str, str]]:
     try:
-        skills = dict(json.loads(_git(repo, "show", f"{sha}:{INITIAL_DATES_FILENAME}"))["skills"])
+        skills = dict(json.loads(raw)["skills"])
     except (ValueError, KeyError, TypeError) as exc:
         raise GitSourceError(f"{INITIAL_DATES_FILENAME} is not valid: {exc!r}") from exc
     for skill, entry in skills.items():
         if not isinstance(entry, dict) or not all(isinstance(entry.get(k), str) for k in ("tree", "modifiedAt")):
             raise GitSourceError(f'{INITIAL_DATES_FILENAME}: {skill} needs "tree" and "modifiedAt"')
     return skills
+
+
+def _recorded_dates(repo: Path, sha: str) -> Dict[str, Dict[str, str]]:
+    """Dates of skills from before they moved into profiles/, or {} if the commit has no such file."""
+    if not _git(repo, "ls-tree", sha, "--", INITIAL_DATES_FILENAME):
+        return {}
+    return _parse_recorded_dates(_git(repo, "show", f"{sha}:{INITIAL_DATES_FILENAME}"))
+
+
+def check_working_tree_dates(repo: Path) -> None:
+    """Raise if the dates file on disk would stop the merged commit from being tagged."""
+    path = repo / INITIAL_DATES_FILENAME
+    if path.is_file():
+        _parse_recorded_dates(path.read_bytes())
 
 
 def skill_modified_dates(repo: Path, commit: str) -> Dict[str, str]:
@@ -235,7 +251,7 @@ def working_tree_files(repo: Path) -> List[str]:
     for path in files:
         if (repo / path).is_symlink() or not (repo / path).is_file():
             raise GitSourceError(f"{_REGULAR_FILES_ONLY}: {path}")
-    _reject_case_clashes(files)
+    _reject_unportable_names(files)
     return files
 
 

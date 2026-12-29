@@ -87,7 +87,7 @@ temporary location: skill files, manifest, corpus and restore notes.
 | Command | Change |
 |---|---|
 | `hsb-restore`, `hsb-publish`, `hsb-verify`, `hsb-validate` | `--snapshot-id` accepts an old folder or a tag |
-| `hsb-publish` | Defaults to the newest snapshot, counting tags and old folders. Stops if `main` has skill changes that are not in it, unless `--snapshot-id` is given. |
+| `hsb-publish` | Defaults to the newest tag, or the newest old folder while there are no tags. Stops if `main` has skill changes that are not in it, unless `--snapshot-id` is given. |
 | `hsb-validate` | New option to check the skills folder before committing |
 | `hsb-snapshot` | `--output-dir` becomes required, so it no longer adds folders to `snapshots/` by default. New option to export a tag as a standalone folder. |
 | `hsb-pr-delta` | Removed, with its workflow and tests. GitHub's own diff replaces it. |

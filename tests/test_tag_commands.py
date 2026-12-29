@@ -74,11 +74,13 @@ def test_shallow_clone_restores_but_does_not_publish(
     assert "git fetch --unshallow" in capsys.readouterr().err
 
 
-def test_publish_defaults_to_newest_across_folders_and_tags(
-    tagged_repo: Tuple[Path, str], hermes_home: Path,
+@pytest.mark.parametrize("folder_id", ["20260725T000000Z-aaaaaaaa", "20991231T000000Z-aaaaaaaa"])
+def test_publish_prefers_the_newest_tag_over_any_folder(
+    tagged_repo: Tuple[Path, str], hermes_home: Path, folder_id: str,
 ) -> None:
+    """Folders are from before tags. A later one is a local leftover, not the current skills."""
     repo, sid = tagged_repo
-    create_snapshot(hermes_home, repo / "snapshots", snapshot_id="20260725T000000Z-aaaaaaaa")
+    create_snapshot(hermes_home, repo / "snapshots", snapshot_id=folder_id)
     client = FakeS3()
     assert publish.main(snaps(repo), client=client) == 0
     assert {p["Metadata"]["snapshot-id"] for p in client.puts} == {sid}

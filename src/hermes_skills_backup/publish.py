@@ -32,9 +32,10 @@ from typing import List, Optional
 from hermes_skills_backup.checks import has_errors, verify_snapshot
 from hermes_skills_backup.common import (
     CORPUS_FILENAME,
+    list_snapshot_ids,
 )
-from hermes_skills_backup.gitsource import GitSourceError, find_repo, has_untagged_changes
-from hermes_skills_backup.tagged import all_snapshot_ids, open_snapshot
+from hermes_skills_backup.gitsource import GitSourceError, find_repo, has_untagged_changes, list_snapshot_tags
+from hermes_skills_backup.tagged import open_snapshot
 
 DEFAULT_BUCKET = "hermes-agent-skill-corpus"
 DEFAULT_REGION = "us-east-1"
@@ -216,11 +217,12 @@ def publish(args: argparse.Namespace, client=None, now: Optional[datetime] = Non
     snapshots_dir = args.snapshots_dir.expanduser().resolve()
     snapshot_id = args.snapshot_id
     if snapshot_id is None:
-        ids = all_snapshot_ids(snapshots_dir)
+        repo = find_repo(snapshots_dir)
+        # Folders are from before tags, so they only count while there are no tags.
+        ids = (list_snapshot_tags(repo) if repo else []) or list_snapshot_ids(snapshots_dir)
         if not ids:
             raise PublishError(f"No snapshots found in {snapshots_dir}")
         snapshot_id = ids[-1]  # ids start with a UTC timestamp, so the last is the newest
-        repo = find_repo(snapshots_dir)
         if repo and has_untagged_changes(repo):
             raise PublishError(
                 f"main has skill changes that are not in the newest snapshot here ({snapshot_id}). "

@@ -1,5 +1,7 @@
 # Single-Folder Snapshots: Tools and CI Implementation Plan
 
+> **Status:** implemented in PR #60. Review changed some details from this plan, mainly that `hsb-publish` stops instead of warning. The spec and the code are current.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Let every `hsb-*` command use a git tag as a complete snapshot, and have CI validate and tag the single `profiles/` folder.
@@ -734,12 +736,10 @@ assert old == new
 print("identical:", new["default"]["file_count"], "files")
 EOF
 hsb-restore --snapshot-id "$ID" --target-hermes-home ../home --apply
-hsb-publish --dry-run
+hsb-publish --snapshot-id "$ID" --dry-run
 ```
 
 Expected: validation reports 0 errors, then `identical: 1405 files`, a restore of 1,405 files, and a dry-run plan for `$ID` with 272 skills and no S3 calls.
-
-`hsb-publish` will also warn about untagged changes here, because the clone's `origin/main` has no `profiles/`. That is expected in the rehearsal only.
 
 Then edit one skill in the same clone and commit it. `git diff --stat HEAD~1` must list only that skill's files.
 

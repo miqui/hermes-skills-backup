@@ -11,7 +11,7 @@ import tempfile
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Iterator, List, Optional
+from typing import Dict, Iterator, Optional
 
 from hermes_skills_backup import gitsource
 from hermes_skills_backup.common import (
@@ -20,7 +20,6 @@ from hermes_skills_backup.common import (
     SNAPSHOT_ID_RE,
     PathSafetyError,
     iter_included_files,
-    list_snapshot_ids,
     safe_relpath_join,
     walk_tree,
 )
@@ -125,10 +124,3 @@ def open_snapshot(snapshots_dir: Path, snapshot_id: str, include_corpus: bool = 
         raise SnapshotNotFound(f"Snapshot not found: {folder}")
     with tempfile.TemporaryDirectory(prefix="hsb-snapshot-") as tmp:
         yield snapshot_from_tag(repo, snapshot_id, Path(tmp), include_corpus)
-
-
-def all_snapshot_ids(snapshots_dir: Path) -> List[str]:
-    """IDs of every snapshot folder and tag, oldest first."""
-    repo = gitsource.find_repo(snapshots_dir)
-    tags = gitsource.list_snapshot_tags(repo) if repo else []
-    return sorted({*list_snapshot_ids(snapshots_dir), *tags})

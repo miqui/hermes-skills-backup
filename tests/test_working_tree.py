@@ -97,3 +97,25 @@ def test_names_differing_only_by_case_are_rejected(
     assert tag.main(["--repo", str(skills_repo)]) == 1
     err = capsys.readouterr().err
     assert f"{SKILL}/RUN.sh" in err and f"{SKILL}/run.sh" in err
+
+
+@pytest.mark.parametrize("name, expected", [
+    ("RUN.SH/info.txt", "differ only by case"),  # clashes with the file run.sh
+    ("a\\b.md", "backslash"),
+])
+def test_names_that_cannot_be_restored_everywhere_are_rejected(
+    skills_repo: Path, name: str, expected: str, capsys: pytest.CaptureFixture,
+) -> None:
+    blob = git(skills_repo, "rev-parse", f"HEAD:{SKILL}/run.sh")
+    git(skills_repo, "update-index", "--add", "--cacheinfo", f"100644,{blob},{SKILL}/{name}")
+    git(skills_repo, "commit", "-q", "-m", "name")
+    assert tag.main(["--repo", str(skills_repo)]) == 1
+    assert expected in capsys.readouterr().err
+
+
+def test_bad_dates_file_fails_before_merge(skills_repo: Path, capsys: pytest.CaptureFixture) -> None:
+    (skills_repo / "initial-skill-dates.json").write_text('{"skills": {"category-a/skill-alpha": {}}}')
+    assert validate.main(args(skills_repo)) == 1
+    assert "initial-skill-dates.json" in capsys.readouterr().err
+    (skills_repo / "initial-skill-dates.json").write_text('{"skills": {}}')
+    assert validate.main(args(skills_repo)) == 0

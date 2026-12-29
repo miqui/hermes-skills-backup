@@ -37,7 +37,7 @@ from pathlib import Path
 
 from hermes_skills_backup.checks import has_errors, validate_snapshot
 from hermes_skills_backup.common import list_snapshot_ids
-from hermes_skills_backup.gitsource import GitSourceError, find_repo, ignored_skill_files
+from hermes_skills_backup.gitsource import GitSourceError, check_working_tree_dates, find_repo, ignored_skill_files
 from hermes_skills_backup.tagged import open_snapshot, snapshot_from_working_tree
 
 
@@ -87,6 +87,7 @@ def _run_working_tree(start: Path, check_secrets_enabled: bool, strict_secrets: 
     repo = find_repo(start)
     if repo is None:
         raise GitSourceError(f"Not inside a git repo: {start}")
+    check_working_tree_dates(repo)
     with tempfile.TemporaryDirectory(prefix="hsb-validate-") as tmp:
         snapshot_dir = snapshot_from_working_tree(repo, Path(tmp))
         ok = _run_one(snapshot_dir, check_secrets_enabled, strict_secrets)
