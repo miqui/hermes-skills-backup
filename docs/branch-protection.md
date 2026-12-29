@@ -1,19 +1,22 @@
 # Manual restore & branch protection runbook
 
 This document covers two related operational procedures: restoring a
-snapshot by hand into a target Hermes home, and the GitHub branch
-protection rules this repository expects on its default branch.
+snapshot by hand into a target Hermes home, and the GitHub protection rules
+this repository expects on its default branch and snapshot tags.
 
 ## Manual snapshot restore
 
 Restores never touch your live `~/.hermes` unless you explicitly say so.
 There is no default `--target-hermes-home` — you must name one every time.
 
+`<id>` is a snapshot tag, or one of the older folders in `snapshots/`. Run
+`git fetch --tags` first to get the latest tags.
+
 1. **Verify the snapshot first.**
 
    ```bash
-   hsb-verify --snapshots-dir snapshots --snapshot-id <id>
-   hsb-validate --snapshots-dir snapshots --snapshot-id <id>
+   hsb-verify --snapshot-id <id>
+   hsb-validate --snapshot-id <id>
    ```
 
    Do not proceed if either reports `FAILED`.
@@ -24,7 +27,6 @@ There is no default `--target-hermes-home` — you must name one every time.
 
    ```bash
    hsb-restore \
-     --snapshots-dir snapshots \
      --snapshot-id <id> \
      --target-hermes-home /path/to/target-hermes-home
    ```
@@ -39,7 +41,6 @@ There is no default `--target-hermes-home` — you must name one every time.
 
    ```bash
    hsb-restore \
-     --snapshots-dir snapshots \
      --snapshot-id <id> \
      --target-hermes-home /path/to/target-hermes-home \
      --apply
@@ -54,26 +55,23 @@ There is no default `--target-hermes-home` — you must name one every time.
    well-known system directories, symlinked targets, or paths that are too
    shallow to be a plausible Hermes home).
 
-5. **Spot-check the result** against `RESTORE.md` inside the snapshot
-   directory, which documents the exact commands for that snapshot's id.
+5. **Spot-check the result.** The file count in the output should match the one
+   `hsb-verify` reported.
 
 ## GitHub branch protection
 
 This repository's CI (`.github/workflows/validate-approved-pr.yml`) runs its
-tests and changed-snapshot validation for every pull-request lifecycle update
-and checks out the exact PR head SHA. For snapshot PRs from branches in this
-repository, it also posts one concise, marker-owned delta comment that lists
-only new, modified, and removed skill roots; full snapshots remain intact for
-standalone restore. Fork PRs receive read-only checks only, avoiding unsafe
-write credentials for untrusted code. The default branch should be configured
-in GitHub's repository settings with rules along these lines:
+tests and validates `profiles/` for every pull-request update, checking out the
+exact PR head SHA. It also fails any PR that changes `snapshots/`, because the
+snapshots there are frozen. These checks have read-only access. The default branch
+should be configured in GitHub's repository settings with rules along these lines:
 
 1. **Require a pull request before merging.** Direct pushes to the default
    branch are disabled; all changes land through a PR.
 
 2. **Require at least one approving review.** Branch protection makes human
    approval mandatory rather than advisory; CI executes on every PR update so
-   reviewers can see validation and the generated delta before approval.
+   reviewers can see the validation result before approval.
 
 3. **Dismiss stale approvals when new commits are pushed.** Enable "Dismiss
    stale pull request approvals when new commits are pushed" so that an
@@ -82,8 +80,7 @@ in GitHub's repository settings with rules along these lines:
    rather than a moving branch ref.
 
 4. **Require the status checks from this workflow to pass**, using their exact
-   job names (`test`, `detect-changed-snapshots`, and, when a snapshot changes,
-   `validate-changed-snapshots`) as they appear once the workflow has run at
+   job names (`test`, `snapshots-frozen` and `validate-skills`) as they appear once the workflow has run at
    least once on a PR against this branch. Do not require a check by workflow
    file name — GitHub matches status checks by job name.
 
@@ -100,3 +97,16 @@ None of this can be configured from within the repository itself (it's a
 GitHub repository setting, not a file) — apply it under **Settings → Branches
 → Branch protection rules** (or **Rules → Rulesets** on repos using the newer
 rulesets UI) for the default branch.
+
+## Snapshot tag protection
+
+Each snapshot is a git tag, created by `.github/workflows/tag-snapshot.yml` after a
+merge. By default, anyone who can push can also move or delete a tag, so a snapshot
+is only permanent once its tag is protected.
+
+Under **Settings → Rules → Rulesets**, create a **tag ruleset**:
+
+1. Set enforcement to **Active** and leave the bypass list empty.
+2. Target tags matching `20*Z-*`.
+3. Enable **Restrict updates** and **Restrict deletions**.
+4. Leave **Restrict creations** off. The workflow needs to create tags.
