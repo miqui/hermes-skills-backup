@@ -1,7 +1,7 @@
 ---
 name: corpus-change-governance
 description: "Use before mutating any Hermes skill corpus file."
-version: 1.0.0
+version: 1.1.0
 author: Hermes Agent
 license: MIT
 tags: [corpus, governance, workflow, skills, git, pull-requests, approval-gates]
@@ -59,27 +59,29 @@ git worktree add ../hsb-worktree-<branch-name> -b <branch-name> origin/main
 **Never work in the primary checkout.** The user's profile says: *"always start
 from a fresh git worktree on `origin/main`, not the primary checkout."*
 
-The worktree contains the last committed snapshot under
-`snapshots/<latest>/profiles/default/skills/`. Edit the files there.
+The skills are in `profiles/default/skills/`. Edit the files there. `snapshots/` holds
+older snapshots and is frozen; CI fails any PR that changes it.
 
 ### Gate 4: Edit in the worktree
 
-Make all edits to the snapshot copy in the worktree — never to the live
+Make all edits to `profiles/` in the worktree — never to the live
 `~/.hermes/skills/` directory directly.
 
 - Use `patch` or `write_file` on the worktree copies
 - Validate YAML frontmatter after every edit (parse with PyYAML)
-- If creating a new snapshot is needed, use `hsb-snapshot` from the worktree
+- Do not create a snapshot. CI tags the merge commit, and that tag is the snapshot
 
-### Gate 5: Validate the snapshot
+### Gate 5: Validate the skills
 
 Run the backup validation suite:
 
 ```bash
-cd /Users/miqui/development/hermes-skills-backup
-.venv/bin/hsb-snapshot --no-secrets-check   # if a new snapshot was created
-.venv/bin/hsb-validate --snapshot-id <snapshot-id>
+cd ../hsb-worktree-<branch-name>
+/Users/miqui/development/hermes-skills-backup/.venv/bin/hsb-validate --working-tree
+git add -A profiles && git diff --cached --stat origin/main   # staging makes new files show up
 ```
+
+The diff must list only the skills in the approved plan.
 
 Validation must return `OK` (0 errors). Warnings from pre-existing secret-detection
 false positives on documentation/example files are acceptable — confirm they are
@@ -110,26 +112,33 @@ GitHub pull request — never pushed directly to main or merged without a PR."*
 ### Gate 7: Sync to live corpus after merge
 
 Only after the PR is reviewed and merged:
-1. Pull `origin/main` in the primary checkout
-2. Sync the merged snapshot back to `~/.hermes/skills/` using `hsb-restore`
-3. Verify the live corpus matches the committed snapshot
+1. Pull `origin/main` in the primary checkout, then run `git fetch --tags`. The Tag
+   Snapshot workflow creates the new tag shortly after the merge
+2. Copy each changed skill to the live corpus:
+   `mkdir -p ~/.hermes/skills/<skill> && rsync -a --delete profiles/default/skills/<skill>/ ~/.hermes/skills/<skill>/`,
+   where `<skill>` includes the category, such as `iac/cloud/aws/aws-cdk`.
+   If the PR removed a skill, ask before removing the live copy
+3. Verify each one with `diff -r`
+
+`hsb-restore --snapshot-id <tag> --target-hermes-home ~/.hermes --apply` syncs
+everything at once, but it **replaces the whole `~/.hermes/skills/` folder**. Archived
+skills in `.archive/`, `.hub/` and any local-only skills are deleted. Do a dry run, and
+get the user's approval first.
 
 **Do not sync before merge.** The live corpus should only reflect approved,
 merged changes.
 
-## Editing committed snapshots (learned procedure)
+## Working on several skills (learned procedure)
 
-Committed snapshots are hash-immutable (`hsb-verify` rejects in-place edits), so Gate 4 is not a direct edit of `snapshots/<id>/`:
-
-1. Restore the latest snapshot into a scratch home: `hsb-restore --snapshots-dir snapshots --snapshot-id <latest> --target-hermes-home $TMPDIR/hsb-stage-x --apply` (hsb-* live in `hermes-skills-backup/.venv/bin`).
-2. Confirm target skills are byte-identical to the live corpus (`diff -rq`) so the new snapshot carries no unrelated deltas.
-3. Edit only inside the staging `skills/` (workers get disjoint skill sets). Then `hsb-snapshot --hermes-home <stage> --output-dir <worktree>/snapshots`, `hsb-verify` + `hsb-validate`, `betterleaks dir .`, and one PR via `git-workflow.sh change`.
+1. Before editing, compare the target skills with the live corpus (`diff -rq`). If they differ, ask which version to keep, so the PR carries no unrelated changes.
+2. Give workers disjoint skill sets, all edited in the worktree's `profiles/`.
+3. Finish with `hsb-validate --working-tree`, `betterleaks dir` on each changed skill, and one PR via `git-workflow.sh change`.
 4. Miguel prefers ONE PR for a multi-skill review batch. Subagent review findings must be web-verified before edits; unverifiable claims are dropped.
 5. `golang-openapi` must stay OpenAPI 3.2-focused (swag = labelled legacy 2.0/3.1 appendix only).
 6. **Multi-pass review → fix loop:** have each read-only reviewer write its FULL report to a file (e.g. `$TMPDIR/gapcheck/<group>.md`: file, line, exact old text, proposed new text, evidence) and pass that path to the fixer. Worker logs and chat summaries truncate, and fixers that only see fragments of a numbered list skip items. Re-run a gap-check pass after the first fix pass; it routinely finds real defects (broken examples, contradictory rules, wrong tool names).
-7. **Re-snapshotting after fixes:** delete the superseded snapshot dir, run `hsb-snapshot` again, then `hsb-verify`, `hsb-validate`, and compare `betterleaks dir .` finding counts to the baseline snapshot (same count = zero new leaks; absolute totals vary by scan scope). Push with `git-workflow.sh update`.
-8. **After every `update`, check `git show --stat HEAD` lists the NEW snapshot dir** and `git diff --name-status origin/main...HEAD` shows only additions. `update` can commit the deletion of the old snapshot while leaving the new one untracked (it only auto-stages when the index is empty); the fix is `git add snapshots/<new-id>` then a second `update`. Also wait for `validate-changed-snapshots` to pass, not skip — a skip means no snapshot change was detected.
-9. `hsb-pr-delta` needs GITHUB_TOKEN/GITHUB_REPOSITORY and is run by CI's `comment-skill-delta` on push; do not run it locally.
+7. **After fixes,** run `hsb-validate --working-tree` again and check that none of its secret warnings are in the changed skills. Push with `git-workflow.sh update`.
+8. **After every `update`,** check that `git diff --name-status origin/main...HEAD` lists every intended skill file and nothing in `snapshots/`. `update` only auto-stages when the index is empty, so it can leave files untracked. Also wait for the `test`, `validate-skills` and `snapshots-frozen` checks to pass.
+9. **After the merge,** check that the Tag Snapshot workflow passed. If it failed, there is no snapshot of that merge.
 10. Verify tool/version claims (image tags, linter names, release dates) against primary sources before accepting a worker's edit; mark what stays unverified in the skill instead of asserting it.
 
 ## Pitfalls
@@ -160,10 +169,10 @@ Committed snapshots are hash-immutable (`hsb-verify` rejects in-place edits), so
 [ ] 1. Read-only scan — analyzed corpus, prepared change plan
 [ ] 2. Approval — presented plan, user said go
 [ ] 3. Worktree — fresh branch from origin/main of hermes-skills-backup
-[ ] 4. Edit — changes made in worktree copy, not live corpus
-[ ] 5. Validate — hsb-validate returns OK (0 errors)
+[ ] 4. Edit — changes made in the worktree's profiles/, not live corpus
+[ ] 5. Validate — hsb-validate --working-tree returns OK (0 errors)
 [ ] 6. PR — pushed and PR opened via git-workflow.sh
-[ ] 7. Sync — after merge, restored snapshot to live corpus
+[ ] 7. Sync — after merge, copied changed skills to live corpus
 ```
 
 If any gate is not checked, the workflow is incomplete. Do not proceed past an

@@ -1,7 +1,7 @@
 ---
 name: local-git-workflow
 description: "Create repos, push and open PRs only via git-workflow.sh."
-version: 1.0.2
+version: 1.0.3
 author: Hermes Agent
 license: MIT
 metadata:
@@ -124,9 +124,9 @@ Current wrapper behavior during `update`:
 - commits and pushes the current branch, updating its existing PR
 - does not create a second PR
 
-### Corpus Skill Snapshot PRs
+### Corpus Skill PRs
 
-When a new Hermes skill is successfully added to the installed corpus, create a fresh all-profile snapshot and open a dedicated PR in `/Users/miqui/development/hermes-skills-backup` immediately afterward. This is a review checkpoint for the corpus state, not permission to alter the installed skill after capture.
+When a new Hermes skill is successfully added to the installed corpus, copy it into `profiles/default/skills/` in `/Users/miqui/development/hermes-skills-backup` and open a dedicated PR immediately afterward. The PR shows only the changed skills. After the merge, CI tags the commit, and that tag is the complete snapshot. This is a review checkpoint for the corpus state, not permission to alter the installed skill after capture.
 
 #### Resetting a merged checkpoint workspace safely
 
@@ -140,19 +140,22 @@ Do not infer the prior branch's state from a local checkout or from `gh pr list 
    git merge --ff-only origin/main
    git status --porcelain=v1 --branch
    ```
-3. Start the next snapshot checkpoint from that updated `main` worktree. Do not append it to the merged branch, and do not reset or delete a branch until its merged state is verified.
+3. Start the next checkpoint from that updated `main` worktree. Do not append it to the merged branch, and do not reset or delete a branch until its merged state is verified.
 
 Use this sequence:
 
-1. Refresh the backup workspace from `origin/main`; do not build a new snapshot on a branch whose earlier PR is already merged.
-2. Capture the current all-profile corpus with `hsb-snapshot`; run its normal secret scan first. If strict capture aborts, inspect only the reported path/category/line evidence—never print matched values. Before using the repository's documented `--no-secrets-check` exception, compare the current finding pairs (`relative path`, `category`) with the latest merged baseline snapshot using a value-safe scanner. Use the exception only when there are **zero new finding pairs** and the existing findings are confirmed documentation/example placeholders rather than runtime secret stores or real credentials.
-3. After any documented exception, keep the validation scan enabled: run both `hsb-verify --snapshot-id <id>` and `hsb-validate --snapshot-id <id>`. Treat validation as successful only when it reports zero errors; documented placeholder findings may remain as warnings. Then run the backup project's regression suite.
-4. Compare the new manifest with the latest merged snapshot manifest before staging. A complete snapshot can reveal unrelated installed-corpus deltas; report them by skill root and obtain an explicit include, defer, or restore decision. Do not hand-prune a snapshot or revert installed skills without approval. See `references/complete-snapshot-scope-review.md`.
-5. Explicitly stage only `snapshots/<id>/`; inspect the staged and unstaged summaries so a snapshot PR cannot accidentally carry unrelated repository changes.
-6. Publish using `bash /Users/miqui/development/scripts/git-workflow.sh change "snapshot: ..."`, which creates a new branch and PR. Do not reuse a merged PR branch.
-7. Verify the remote branch SHA, PR URL, clean worktree, and the separate Actions jobs for tests, changed-snapshot detection, changed-snapshot validation, and manifest-delta commenting.
+1. Refresh the backup workspace from `origin/main`; do not reuse a branch whose earlier PR is already merged.
+2. Copy in only the skills that changed, where `<skill>` includes the category: `mkdir -p profiles/default/skills/<skill> && rsync -a --delete ~/.hermes/skills/<skill>/ profiles/default/skills/<skill>/`. To remove a skill, delete its folder from `profiles/`.
+3. Scan each copied skill with `betterleaks dir <skill dir>`. Never print matched values.
+4. Run `hsb-validate --working-tree`. It must report zero errors, and none of its secret warnings may be in a skill you changed. Existing skills contain documented placeholders that always warn. Fix any file it says git ignores or that would be left out of the snapshot.
+5. Review `git status --short -uall profiles/` and `git diff` against the approved scope. If the installed skill holds older, unrelated edits, get an explicit include, defer, or restore decision. See `references/complete-snapshot-scope-review.md`.
+6. Stage only the intended skill folders under `profiles/`. Never change `snapshots/`: it is frozen and CI rejects it.
+7. Publish using `bash /Users/miqui/development/scripts/git-workflow.sh change "Add <skill>"`, which creates a new branch and PR. Do not reuse a merged PR branch.
+8. Verify the remote branch SHA, PR URL, clean worktree, and the `test`, `validate-skills` and `snapshots-frozen` checks. After the merge, verify that the Tag Snapshot workflow created a tag.
 
 ### Delta-comment authorization and safety
+
+This applies to repositories whose CI posts a delta comment. `hermes-skills-backup` no longer does.
 
 A snapshot PR can have passing tests and changed-snapshot validation while its optional manifest-delta comment job fails. Treat those as separate signals; do not describe a triggered workflow as fully passing until each required job has completed.
 
@@ -166,7 +169,7 @@ If a same-repository `pull_request` job gets HTTP 403 while posting an issue/PR 
 
 ### Snapshot-backed PR validation
 
-For repositories that commit complete backup snapshots or other immutable historical artifacts, do **not** validate every historical artifact on each PR by default. That creates repeated warning noise and lets legacy validation debt obscure the artifact under review.
+`hermes-skills-backup` no longer commits snapshots; see "Corpus Skill PRs". For repositories that do commit complete backup snapshots or other immutable historical artifacts, do **not** validate every historical artifact on each PR by default. That creates repeated warning noise and lets legacy validation debt obscure the artifact under review.
 
 Use this design:
 
@@ -418,6 +421,8 @@ Common examples:
 
 ### Auditing whether a snapshot PR can be narrowed to changed skills only
 
+This applies to repositories that commit a full snapshot in every PR. `hermes-skills-backup` did until December 2026; its PRs now contain only the changed skills.
+
 When asked to review/audit (read-only) whether a corpus-snapshot PR in a
 `hermes-skills-backup`-style repo can be narrowed down to "only new or
 modified skills," do not assume this is possible just because most of the
@@ -445,9 +450,9 @@ diff is additions. Follow this sequence:
    then a per-PR full-corpus snapshot is a *design invariant*, not a bug —
    hand-pruning the PR to only the delta files would break `hsb-verify`/
    `hsb-validate` and make the snapshot non-restorable standalone.
-5. Also check whether CI has already solved the real cost concern: this repo's
-   `.github/workflows/validate-approved-pr.yml` already diffs
-   `snapshots/*/MANIFEST.json` between PR base/head SHAs and validates only
+5. Also check whether CI has already solved the real cost concern: a workflow
+   may already diff
+   `snapshots/*/MANIFEST.json` between PR base/head SHAs and validate only
    the snapshot(s) actually changed, deferring full-corpus audit to
    `schedule`/`workflow_dispatch`. If that job exists, PR-time review/CI cost
    is already scoped — don't recommend re-solving a problem CI already
@@ -470,7 +475,7 @@ diff is additions. Follow this sequence:
 - `references/greenfield-scaffold-publication-checklist.md` documents the recommended first-publish sequence for newly scaffolded local apps, including ignore-file hygiene, verification before publish, and post-publish metadata updates.
 - `references/token-efficient-git-inspection.md` defines porcelain-status and summary-first-diff guidance when Git output enters an agent context.
 - `references/pr-pipeline-trigger-triage.md` covers diagnosing an open PR with no checks, correcting `pull_request` triggers, and separating dispatch failures from validation failures.
-- `references/pr-delta-comment-design.md` covers designing a concise, idempotent CI-posted PR-delta comment on top of a snapshot pipeline: deriving the delta from sortable snapshot IDs/manifests, the fork-PR read-only-token trap, the GET→PATCH/POST idempotent upsert pattern, and preserving the full-standalone-snapshot invariant.
+- `references/pr-delta-comment-design.md` (for repositories that commit full snapshots; `hermes-skills-backup` no longer does) covers designing a concise, idempotent CI-posted PR-delta comment on top of a snapshot pipeline: deriving the delta from sortable snapshot IDs/manifests, the fork-PR read-only-token trap, the GET→PATCH/POST idempotent upsert pattern, and preserving the full-standalone-snapshot invariant.
 - Use `go-builder` for Go project structure, framework, testing, Docker, and build guidance
 - Use `github-pr-workflow` for general PR lifecycle knowledge when environment-specific wrapper constraints are not the main concern
 - Use `github-repo-management` for broader repository operations outside this machine-specific policy
