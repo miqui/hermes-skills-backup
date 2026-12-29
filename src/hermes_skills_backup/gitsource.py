@@ -89,6 +89,11 @@ def has_snapshot_tag(repo: Path, snapshot_id: str) -> bool:
     return bool(SNAPSHOT_ID_RE.match(snapshot_id)) and _ref_exists(repo, f"refs/tags/{snapshot_id}")
 
 
+def create_tag(repo: Path, name: str, commit: str, message: str) -> None:
+    """Create a local annotated tag. Fails if the tag already exists."""
+    _git(repo, "tag", "--annotate", "--message", message, name, commit)
+
+
 def has_untagged_changes(repo: Path) -> bool:
     """Whether main has skills that differ from the newest snapshot tag."""
     main = next((r for r in ("refs/remotes/origin/main", "refs/heads/main") if _ref_exists(repo, r)), None)
