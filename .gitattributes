@@ -1,0 +1,2 @@
+# Keep skill files exactly as written, so every snapshot tag is exact.
+profiles/** -text

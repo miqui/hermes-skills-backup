@@ -6,8 +6,10 @@ one in a temporary directory instead of teaching every command about git.
 """
 from __future__ import annotations
 
+import shutil
 import tempfile
 from contextlib import contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Iterator, List, Optional
 
@@ -58,6 +60,17 @@ def snapshot_from_commit(
             modified_dates=gitsource.skill_modified_dates(repo, sha) if include_corpus else None,
             include_corpus=include_corpus,
         )
+
+
+def snapshot_from_working_tree(repo: Path, output_dir: Path) -> Path:
+    """Build a throwaway snapshot of profiles/ as it is on disk, for checking before a commit."""
+    with tempfile.TemporaryDirectory(prefix="hsb-working-tree-") as tmp:
+        for path in gitsource.working_tree_files(repo):
+            target = Path(tmp) / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(repo / path, target)
+        snapshot_id = f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-00000000"
+        return build_snapshot(_profiles_in(Path(tmp)), output_dir, snapshot_id)
 
 
 @contextmanager

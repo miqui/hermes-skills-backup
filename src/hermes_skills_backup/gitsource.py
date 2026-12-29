@@ -27,6 +27,7 @@ from hermes_skills_backup.common import (
 INITIAL_DATES_FILENAME = "initial-skill-dates.json"
 
 _FILE_MODES = {"100644": 0o644, "100755": 0o755}
+_REGULAR_FILES_ONLY = "Only regular files are allowed in profiles/, not symlinks or nested git repos"
 
 
 class GitSourceError(RuntimeError):
@@ -110,7 +111,7 @@ def export_profiles(repo: Path, commit: str, dest: Path) -> int:
         mode, _kind, blob = meta.decode("ascii").split()
         path = raw_path.decode("utf-8")
         if mode not in _FILE_MODES:
-            raise GitSourceError(f"Only regular files are allowed in profiles/, not symlinks or submodules: {path}")
+            raise GitSourceError(f"{_REGULAR_FILES_ONLY}: {path}")
         entries.append((mode, blob, path))
     if not entries:
         raise GitSourceError(f"Commit {sha[:12]} has no profiles/ folder")
@@ -188,3 +189,30 @@ def skill_modified_dates(repo: Path, commit: str) -> Dict[str, str]:
         changed = int(_git_text(repo, "log", "-1", "--first-parent", "--format=%ct", sha, "--", f"{root}/{skill}"))
         dates[skill] = f"{datetime.fromtimestamp(changed, tz=timezone.utc):%Y-%m-%dT%H:%M:%S}.000Z"
     return dates
+
+
+def _ls_files(repo: Path, *args: str) -> List[str]:
+    out = _git(repo, "ls-files", "-z", "--exclude-standard", *args, "--", f"{PROFILES_DIRNAME}/")
+    return sorted({p.decode("utf-8") for p in out.split(b"\0") if p})
+
+
+def working_tree_files(repo: Path) -> List[str]:
+    """Tracked and new files under profiles/ that exist on disk: what a commit would contain."""
+    files = [
+        p for p in _ls_files(repo, "--cached", "--others")
+        if (repo / p).exists() or (repo / p).is_symlink()
+    ]
+    if not files:
+        raise GitSourceError(f"There is no profiles/ folder with files in {repo}")
+    for path in files:
+        if (repo / path).is_symlink() or not (repo / path).is_file():
+            raise GitSourceError(f"{_REGULAR_FILES_ONLY}: {path}")
+    return files
+
+
+def ignored_skill_files(repo: Path) -> List[str]:
+    """Files under profiles/ that git ignores, apart from the usual junk."""
+    return [
+        p for p in _ls_files(repo, "--others", "--ignored")
+        if not p.endswith((".DS_Store", ".pyc")) and "__pycache__" not in p.split("/")
+    ]
