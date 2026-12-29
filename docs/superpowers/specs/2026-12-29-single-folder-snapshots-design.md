@@ -1,6 +1,6 @@
 # One skills folder, one git tag per snapshot
 
-**Status:** approved 2026-12-29. Nothing has been implemented.
+**Status:** approved 2026-12-29. Step 1 merged in PR #60.
 **Date:** 2026-12-29
 
 ## Why
