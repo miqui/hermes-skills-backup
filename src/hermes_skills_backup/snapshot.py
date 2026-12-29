@@ -23,6 +23,7 @@ import json
 import shutil
 import sys
 from pathlib import Path
+from typing import Dict, Mapping, Optional
 
 from hermes_skills_backup.common import (
     SecretsDetected,
@@ -68,14 +69,10 @@ def create_snapshot(
     if not profiles:
         raise RuntimeError(f"No profile skills directories found under {hermes_home} — nothing to snapshot.")
 
-    per_profile_files: "dict[str, list[Path]]" = {
-        name: list(iter_included_files(root)) for name, root in profiles.items()
-    }
-
     if check_secrets:
         offenders = []
-        for files in per_profile_files.values():
-            offenders += scan_tree_for_secrets(files)
+        for root in profiles.values():
+            offenders += scan_tree_for_secrets(list(iter_included_files(root)))
         if offenders:
             raise SecretsDetected(offenders)
 
@@ -83,7 +80,22 @@ def create_snapshot(
         for symlink in find_symlinks(root):
             print(f"  ! skipping symlink (not included): {symlink}", file=sys.stderr)
 
-    snapshot_id = snapshot_id or new_snapshot_id()
+    return build_snapshot(profiles, output_dir, snapshot_id or new_snapshot_id())
+
+
+def build_snapshot(
+    profiles: Dict[str, Path],
+    output_dir: Path,
+    snapshot_id: str,
+    created_utc: Optional[str] = None,
+    modified_dates: Optional[Mapping[str, str]] = None,
+    include_corpus: bool = True,
+) -> Path:
+    """
+    Copy each profile's skills directory into output_dir/snapshot_id and write
+    the generated files. *created_utc* defaults to now. *modified_dates* maps a
+    default-profile skill path to its modifiedAt; other skills use file times.
+    """
     snapshot_dir = output_dir / snapshot_id
     if snapshot_dir.exists():
         raise FileExistsError(f"Snapshot directory already exists: {snapshot_dir}")
@@ -97,7 +109,7 @@ def create_snapshot(
         for name, root in profiles.items():
             dest = snapshot_profile_skills_dir(staging_root, name)
             dest.mkdir(parents=True, exist_ok=True)
-            for f in per_profile_files[name]:
+            for f in iter_included_files(root):
                 rel = f.relative_to(root)
                 target = dest / rel
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -109,10 +121,12 @@ def create_snapshot(
         # never drift from what this snapshot actually contains, and a later
         # mutation of the live skills tree can never change it retroactively.
         root_artifacts: "dict[str, dict]" = {}
-        if DEFAULT_PROFILE in profiles:
+        if include_corpus and DEFAULT_PROFILE in profiles:
             default_staged_dir = snapshot_profile_skills_dir(staging_root, DEFAULT_PROFILE)
             source_root_label = f"{PROFILES_DIRNAME}/{DEFAULT_PROFILE}/skills"
-            corpus = build_corpus(default_staged_dir, source_root_label, utc_now_iso())
+            corpus = build_corpus(
+                default_staged_dir, source_root_label, created_utc or utc_now_iso(), modified_dates,
+            )
             corpus_path = staging_root / CORPUS_FILENAME
             corpus_path.write_text(json.dumps(corpus, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
             root_artifacts[CORPUS_FILENAME] = {
@@ -120,7 +134,9 @@ def create_snapshot(
                 "size_bytes": corpus_path.stat().st_size,
             }
 
-        manifest = assemble_manifest(profile_manifest_files, snapshot_id, utc_now_iso(), root_artifacts)
+        manifest = assemble_manifest(
+            profile_manifest_files, snapshot_id, created_utc or utc_now_iso(), root_artifacts,
+        )
         write_manifest(manifest, staging_root / MANIFEST_FILENAME)
         write_restore_md(manifest, staging_root / RESTORE_FILENAME)
 

@@ -9,17 +9,22 @@ against the hash git holds for it.
 from __future__ import annotations
 
 import hashlib
+import json
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from hermes_skills_backup.common import (
+    DEFAULT_PROFILE,
     PROFILES_DIRNAME,
     SNAPSHOT_ID_RE,
     PathSafetyError,
+    profile_skills_rel_path,
     safe_relpath_join,
 )
+
+INITIAL_DATES_FILENAME = "initial-skill-dates.json"
 
 _FILE_MODES = {"100644": 0o644, "100755": 0o755}
 
@@ -115,3 +120,52 @@ def export_profiles(repo: Path, commit: str, dest: Path) -> int:
         target.write_bytes(data)
         target.chmod(_FILE_MODES[mode])
     return len(entries)
+
+
+def _recorded_dates(repo: Path, sha: str) -> Dict[str, Dict[str, str]]:
+    """Dates of skills from before they moved into profiles/, or {} if the commit has no such file."""
+    if not _git(repo, "ls-tree", sha, "--", INITIAL_DATES_FILENAME):
+        return {}
+    try:
+        return json.loads(_git(repo, "show", f"{sha}:{INITIAL_DATES_FILENAME}"))["skills"]
+    except (ValueError, KeyError, TypeError) as exc:
+        raise GitSourceError(f"{INITIAL_DATES_FILENAME} is not valid: {exc}") from exc
+
+
+def skill_modified_dates(repo: Path, commit: str) -> Dict[str, str]:
+    """
+    When each default-profile skill last changed, keyed by skill path.
+
+    A skill whose folder still has the tree hash recorded in
+    initial-skill-dates.json is unchanged since the move, so it keeps the
+    recorded date. Otherwise it is the date the last change reached the branch.
+    """
+    if _git_text(repo, "rev-parse", "--is-shallow-repository") == "true":
+        raise GitSourceError(
+            "Skill dates need the full git history, but this is a shallow clone. Run git fetch --unshallow."
+        )
+    sha = resolve_commit(repo, commit)
+    root = profile_skills_rel_path(DEFAULT_PROFILE)
+    trees: Dict[str, str] = {}
+    skills = []
+    for line in _git(repo, "ls-tree", "-r", "-t", "-z", "--full-tree", sha, "--", f"{root}/").split(b"\0"):
+        if not line:
+            continue
+        meta, raw_path = line.split(b"\t", 1)
+        _mode, kind, obj = meta.decode("ascii").split()
+        path = raw_path.decode("utf-8")
+        if kind == "tree":
+            trees[path] = obj
+        elif path.endswith("/SKILL.md") and path.startswith(f"{root}/"):
+            skills.append(path[len(root) + 1:-len("/SKILL.md")])
+
+    recorded = _recorded_dates(repo, sha)
+    dates = {}
+    for skill in skills:
+        known = recorded.get(skill)
+        if known and known["tree"] == trees[f"{root}/{skill}"]:
+            dates[skill] = known["modifiedAt"]
+            continue
+        changed = int(_git_text(repo, "log", "-1", "--first-parent", "--format=%ct", sha, "--", f"{root}/{skill}"))
+        dates[skill] = f"{datetime.fromtimestamp(changed, tz=timezone.utc):%Y-%m-%dT%H:%M:%S}.000Z"
+    return dates
