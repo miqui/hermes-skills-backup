@@ -1,8 +1,8 @@
 name: Validate Snapshots
 
-# Every PR runs the test suite and validates only snapshot artifacts changed by
-# that PR. Historical full-corpus audit is separate so legacy warnings do not
-# obscure review of a proposed snapshot.
+# Every PR runs the test suite, validates the skills in profiles/, and must leave
+# the older snapshots/ folders alone. Those are audited separately so their
+# legacy warnings do not obscure review of a change.
 on:
   pull_request:
   workflow_dispatch:
@@ -34,45 +34,36 @@ jobs:
       - name: Run test suite
         run: python -m pytest -q
 
-  detect-changed-snapshots:
+  snapshots-frozen:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    outputs:
-      snapshot_ids: ${{ steps.changed.outputs.snapshot_ids }}
-    steps:
-      - name: Checkout PR history
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Identify changed snapshot manifests
-        id: changed
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          snapshot_ids="$(
-            git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- 'snapshots/*/MANIFEST.json' \
-              | sed -n 's#^snapshots/\([^/]*\)/MANIFEST\.json$#\1#p' \
-              | sort -u
-          )"
-          {
-            echo 'snapshot_ids<<EOF'
-            printf '%s\n' "$snapshot_ids"
-            echo 'EOF'
-          } >> "$GITHUB_OUTPUT"
-
-  validate-changed-snapshots:
-    needs: detect-changed-snapshots
-    if: needs.detect-changed-snapshots.outputs.snapshot_ids != ''
     runs-on: ubuntu-latest
     steps:
       - name: Checkout PR head commit
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check that snapshots/ is unchanged
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if ! git diff --quiet "$BASE_SHA...$HEAD_SHA" -- snapshots/; then
+            echo "::error::snapshots/ is frozen. Edit skills in profiles/ instead."
+            exit 1
+          fi
+
+  validate-skills:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Python
@@ -83,16 +74,16 @@ jobs:
       - name: Install package
         run: python -m pip install -e ".[dev]"
 
-      - name: Validate changed snapshots
+      - name: Validate the skills folder
         env:
-          SNAPSHOT_IDS: ${{ needs.detect-changed-snapshots.outputs.snapshot_ids }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          while IFS= read -r snapshot_id; do
-            [ -z "$snapshot_id" ] && continue
-            python -m hermes_skills_backup.validate \
-              --snapshots-dir snapshots \
-              --snapshot-id "$snapshot_id"
-          done <<< "$SNAPSHOT_IDS"
+          # Skip only while profiles/ has never existed, so deleting it fails.
+          if [ ! -d profiles ] && ! git cat-file -e "$BASE_SHA:profiles" 2>/dev/null; then
+            echo "The profiles/ folder does not exist yet; nothing to validate."
+            exit 0
+          fi
+          hsb-validate --working-tree
 
   audit-all-snapshots:
     # Legacy snapshots can retain historical validation debt. The audit remains
@@ -116,3 +107,30 @@ jobs:
 
       - name: Audit every committed snapshot
         run: python -m hermes_skills_backup.validate --all --snapshots-dir snapshots
+
+  audit-newest-tag:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with tags
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.11"
+
+      - name: Install package
+        run: python -m pip install -e ".[dev]"
+
+      - name: Validate the newest snapshot tag
+        run: |
+          newest="$(git tag --list '20*Z-*' | sort | tail -1)"
+          if [ -z "$newest" ]; then
+            echo "No snapshot tags yet."
+            exit 0
+          fi
+          hsb-validate --snapshot-id "$newest"

@@ -26,15 +26,19 @@ Usage
     hsb-validate --snapshots-dir snapshots --snapshot-id <snapshot-id>
     hsb-validate --snapshots-dir snapshots --all
     hsb-validate --snapshots-dir snapshots --all --strict-secrets
+    hsb-validate --working-tree
 """
 from __future__ import annotations
 
 import argparse
 import sys
+import tempfile
 from pathlib import Path
 
 from hermes_skills_backup.checks import has_errors, validate_snapshot
 from hermes_skills_backup.common import list_snapshot_ids
+from hermes_skills_backup.gitsource import GitSourceError, check_working_tree_dates, find_repo, ignored_skill_files
+from hermes_skills_backup.tagged import open_snapshot, snapshot_from_working_tree
 
 
 def _run_one(snapshot_dir: Path, check_secrets_enabled: bool, strict_secrets: bool) -> bool:
@@ -79,14 +83,35 @@ def _run_one(snapshot_dir: Path, check_secrets_enabled: bool, strict_secrets: bo
     return ok
 
 
+def _run_working_tree(start: Path, check_secrets_enabled: bool, strict_secrets: bool) -> bool:
+    repo = find_repo(start)
+    if repo is None:
+        raise GitSourceError(f"Not inside a git repo: {start}")
+    check_working_tree_dates(repo)
+    with tempfile.TemporaryDirectory(prefix="hsb-validate-") as tmp:
+        snapshot_dir = snapshot_from_working_tree(repo, Path(tmp))
+        ok = _run_one(snapshot_dir, check_secrets_enabled, strict_secrets)
+    for path in ignored_skill_files(repo):
+        print(f"! git ignores this file, so it will not be in the snapshot: {path}", file=sys.stderr)
+    return ok
+
+
 def main(argv: "list[str]" = None) -> int:
     parser = argparse.ArgumentParser(
         prog="hsb-validate",
         description="Fully validate one or more snapshots (schema, hashes, frontmatter, secrets, forbidden state).",
     )
     parser.add_argument("--snapshots-dir", type=Path, default=Path("snapshots"), metavar="DIR")
-    parser.add_argument("--snapshot-id", default=None, metavar="ID")
+    parser.add_argument("--snapshot-id", default=None, metavar="ID", help="Snapshot tag, or folder in --snapshots-dir")
     parser.add_argument("--all", action="store_true", default=False, help="Validate every snapshot in --snapshots-dir")
+    parser.add_argument(
+        "--working-tree", action="store_true", default=False,
+        help="Validate profiles/ as it is on disk, before committing",
+    )
+    parser.add_argument(
+        "--repo", type=Path, default=Path("."), metavar="DIR",
+        help="Repo to check with --working-tree (default: current directory)",
+    )
     parser.add_argument("--no-secrets-check", action="store_true", default=False, help="Skip the secrets scan")
     parser.add_argument(
         "--strict-secrets", action="store_true", default=False,
@@ -96,8 +121,15 @@ def main(argv: "list[str]" = None) -> int:
     args = parser.parse_args(argv)
     snapshots_dir = args.snapshots_dir.expanduser().resolve()
 
-    if not args.all and not args.snapshot_id:
-        parser.error("either --snapshot-id or --all is required")
+    if sum((bool(args.snapshot_id), args.all, args.working_tree)) != 1:
+        parser.error("exactly one of --snapshot-id, --all and --working-tree is required")
+
+    if args.working_tree:
+        try:
+            return 0 if _run_working_tree(args.repo, not args.no_secrets_check, args.strict_secrets) else 1
+        except GitSourceError as exc:
+            print(f"✗ {exc}", file=sys.stderr)
+            return 1
 
     if args.all:
         ids = list_snapshot_ids(snapshots_dir)
@@ -109,16 +141,16 @@ def main(argv: "list[str]" = None) -> int:
 
     all_ok = True
     for sid in ids:
-        snapshot_dir = snapshots_dir / sid
-        if not snapshot_dir.is_dir():
-            print(f"✗ Snapshot not found: {snapshot_dir}", file=sys.stderr)
+        try:
+            with open_snapshot(snapshots_dir, sid) as snapshot_dir:
+                all_ok = _run_one(
+                    snapshot_dir,
+                    check_secrets_enabled=not args.no_secrets_check,
+                    strict_secrets=args.strict_secrets,
+                ) and all_ok
+        except GitSourceError as exc:
+            print(f"✗ {exc}", file=sys.stderr)
             all_ok = False
-            continue
-        all_ok = _run_one(
-            snapshot_dir,
-            check_secrets_enabled=not args.no_secrets_check,
-            strict_secrets=args.strict_secrets,
-        ) and all_ok
 
     return 0 if all_ok else 1
 

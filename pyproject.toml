@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hermes-skills-backup"
-version = "0.2.0"
+version = "0.3.0"
 description = "Backup, validate, verify, and restore all Hermes Agent skill profiles as portable snapshots"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -41,7 +41,7 @@ hsb-snapshot = "hermes_skills_backup.snapshot:main"
 hsb-validate = "hermes_skills_backup.validate:main"
 hsb-verify   = "hermes_skills_backup.verify:main"
 hsb-restore  = "hermes_skills_backup.restore:main"
-hsb-pr-delta = "hermes_skills_backup.pr_delta:main"
+hsb-tag      = "hermes_skills_backup.tag:main"
 hsb-publish  = "hermes_skills_backup.publish:main"
 
 [tool.setuptools.packages.find]

@@ -20,7 +20,7 @@ from __future__ import annotations
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Mapping, Optional, Tuple
 
 import yaml
 
@@ -114,10 +114,11 @@ def _max_depth(node: dict, depth: int = 0) -> int:
     return max(_max_depth(c, depth + 1) for c in children)
 
 
-def build_skill_records(skills_root: Path) -> List[dict]:
+def build_skill_records(skills_root: Path, modified_dates: Optional[Mapping[str, str]] = None) -> List[dict]:
     """
     Build SkillRecord dicts from every SKILL.md under an already-staged/copied
     *skills_root* (a snapshot's own copy — never a live source tree).
+    *modified_dates* (skill path -> modifiedAt) takes precedence over file times.
     """
     skill_paths = sorted(
         (p for p in skills_root.rglob("SKILL.md") if p.is_file()),
@@ -152,7 +153,7 @@ def build_skill_records(skills_root: Path) -> List[dict]:
             "relatedSkillIds": [],  # filled in below, once every id is known
             "summary": _summarize_body(body),
             "bodyMarkdown": body,
-            "modifiedAt": _file_modified_at_iso(skill_path),
+            "modifiedAt": (modified_dates or {}).get(skill_dir) or _file_modified_at_iso(skill_path),
         })
     _resolve_related_skill_ids(records)
     return records
@@ -185,13 +186,18 @@ def build_tree(records: List[dict]) -> dict:
     return root
 
 
-def build_corpus(skills_root: Path, source_root_label: str, generated_at: str) -> dict:
+def build_corpus(
+    skills_root: Path,
+    source_root_label: str,
+    generated_at: str,
+    modified_dates: Optional[Mapping[str, str]] = None,
+) -> dict:
     """
     Build the full SkillCorpus document from an already-staged skills
     directory. *source_root_label* is a snapshot-relative path (never an
     absolute/live filesystem path) recorded as `sourceRoot`.
     """
-    records = build_skill_records(skills_root)
+    records = build_skill_records(skills_root, modified_dates)
     tree = build_tree(records)
     return {
         "generatedAt": generated_at,

@@ -2,6 +2,8 @@
 """Shared pytest fixtures for hermes-skills-backup tests."""
 from __future__ import annotations
 
+import os
+import subprocess
 import textwrap
 from pathlib import Path
 
@@ -146,3 +148,57 @@ def hermes_home_empty_profile(tmp_path: Path) -> Path:
     _write_skill(home / "skills", "cat", "only-default-skill")
     (home / "profiles" / "ghost").mkdir(parents=True)
     return home
+
+
+class FakeS3:
+    """Records put_object calls; raises *error* on the call numbered *fail_at*."""
+
+    def __init__(self, error: Exception = None, fail_at: int = 0) -> None:
+        self.puts: "list[dict]" = []
+        self.error = error
+        self.fail_at = fail_at
+
+    def put_object(self, **kwargs) -> dict:
+        if self.error is not None and len(self.puts) == self.fail_at:
+            raise self.error
+        self.puts.append(kwargs)
+        return {}
+
+
+def git(repo: Path, *args: str, env: "dict[str, str]" = None) -> str:
+    """Run git in *repo* and return its stripped output."""
+    result = subprocess.run(
+        ["git", "-C", str(repo), *args],
+        check=True, capture_output=True, text=True, env={**os.environ, **(env or {})},
+    )
+    return result.stdout.strip()
+
+
+def commit_all(repo: Path, message: str, when: str) -> str:
+    """Commit everything in *repo*, dated *when* (ISO 8601). Returns the SHA."""
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", message, env={"GIT_AUTHOR_DATE": when, "GIT_COMMITTER_DATE": when})
+    return git(repo, "rev-parse", "HEAD")
+
+
+@pytest.fixture()
+def skills_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A git repo that keeps its skills in profiles/, with one commit on main."""
+    # Keep personal git settings (signing, line endings, hooks) out of the tests.
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    for role in ("AUTHOR", "COMMITTER"):
+        monkeypatch.setenv(f"GIT_{role}_NAME", "Test")
+        monkeypatch.setenv(f"GIT_{role}_EMAIL", "test@example.invalid")
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    default_skills = repo / "profiles" / "default" / "skills"
+    alpha = _write_skill(default_skills, "category-a", "skill-alpha")
+    (alpha / "run.sh").write_text("echo hi\n")
+    (alpha / "run.sh").chmod(0o755)
+    _write_skill(default_skills, "category-a", "skill-beta")
+    _write_skill(repo / "profiles" / "acme" / "skills", "category-b", "skill-gamma")
+    commit_all(repo, "Add skills", "2026-12-29T14:10:54+00:00")
+    return repo

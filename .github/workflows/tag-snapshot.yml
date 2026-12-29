@@ -1,0 +1,52 @@
+name: Tag Snapshot
+
+# After a merge that changes skills, validate the merged result and tag it.
+# The tag is the snapshot. There is no concurrency group on purpose: GitHub can
+# cancel queued runs in a group, which would skip a tag.
+on:
+  push:
+    branches: [main]
+    paths: ["profiles/**"]
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full SHA of a merge commit on main to tag
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  tag-snapshot:
+    runs-on: ubuntu-latest
+    env:
+      COMMIT: ${{ inputs.commit || github.sha }}
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - name: Checkout main with full history
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.11"
+
+      - name: Install package
+        run: python -m pip install -e .
+
+      - name: Validate, tag and push
+        run: |
+          set -euo pipefail
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Not a full commit SHA"; exit 1; }
+          # First parents only: a merged PR's own commits can lack other PRs' changes.
+          git rev-list --first-parent origin/main > "$RUNNER_TEMP/main-commits"
+          grep -qx "$COMMIT" "$RUNNER_TEMP/main-commits" \
+            || { echo "::error::$COMMIT is not a commit made on main, such as a merge commit"; exit 1; }
+          id="$(hsb-tag --commit "$COMMIT")"
+          git push origin "refs/tags/$id"
+          git ls-remote --exit-code origin "refs/tags/$id"

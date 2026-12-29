@@ -5,8 +5,8 @@ __pycache__/
 htmlcov/
 .venv/
 *.egg-info/
-build/
-dist/
+/build/
+/dist/
 .DS_Store
 .terraform/
 *.tfstate
