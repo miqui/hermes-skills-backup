@@ -149,18 +149,37 @@ def build_snapshot(
     return snapshot_dir
 
 
+def _export_tag(start: Path, snapshot_id: str, output_dir: Path) -> Path:
+    # Imported here because tagged.py builds on this module.
+    from hermes_skills_backup.gitsource import GitSourceError, find_repo
+    from hermes_skills_backup.tagged import snapshot_from_tag
+
+    repo = find_repo(start)
+    if repo is None:
+        raise GitSourceError(f"Not inside a git repo: {start}")
+    return snapshot_from_tag(repo, snapshot_id, output_dir)
+
+
 def main(argv: "list[str]" = None) -> int:
     parser = argparse.ArgumentParser(
         prog="hsb-snapshot",
         description="Create a portable snapshot of every Hermes skill profile.",
     )
     parser.add_argument(
-        "--hermes-home", type=Path, default=default_hermes_home(), metavar="DIR",
+        "--hermes-home", type=Path, default=None, metavar="DIR",
         help="Hermes home directory to back up (default: ~/.hermes)",
     )
     parser.add_argument(
-        "--output-dir", type=Path, default=Path("snapshots"), metavar="DIR",
-        help="Directory in which to create the snapshot (default: ./snapshots)",
+        "--output-dir", type=Path, required=True, metavar="DIR",
+        help="Directory in which to create the snapshot folder",
+    )
+    parser.add_argument(
+        "--from-tag", default=None, metavar="ID",
+        help="Export a snapshot tag as a standalone folder instead of reading a Hermes home",
+    )
+    parser.add_argument(
+        "--repo", type=Path, default=Path("."), metavar="DIR",
+        help="Repo that holds the tag for --from-tag (default: current directory)",
     )
     parser.add_argument(
         "--snapshot-id", default=None,
@@ -172,16 +191,20 @@ def main(argv: "list[str]" = None) -> int:
     )
 
     args = parser.parse_args(argv)
+    if args.from_tag and (args.hermes_home or args.snapshot_id):
+        parser.error("--from-tag cannot be combined with --hermes-home or --snapshot-id")
 
     try:
-        hermes_home = args.hermes_home.expanduser().resolve()
         output_dir = args.output_dir.expanduser().resolve()
-        snapshot_dir = create_snapshot(
-            hermes_home=hermes_home,
-            output_dir=output_dir,
-            snapshot_id=args.snapshot_id,
-            check_secrets=not args.no_secrets_check,
-        )
+        if args.from_tag:
+            snapshot_dir = _export_tag(args.repo, args.from_tag, output_dir)
+        else:
+            snapshot_dir = create_snapshot(
+                hermes_home=(args.hermes_home or default_hermes_home()).expanduser().resolve(),
+                output_dir=output_dir,
+                snapshot_id=args.snapshot_id,
+                check_secrets=not args.no_secrets_check,
+            )
     except SecretsDetected as exc:
         print(f"✗ ABORTED — {exc}", file=sys.stderr)
         return 2

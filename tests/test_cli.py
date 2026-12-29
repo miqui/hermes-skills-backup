@@ -3,6 +3,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+from conftest import git
+
+from hermes_skills_backup import gitsource
 from hermes_skills_backup import restore as restore_mod
 from hermes_skills_backup import snapshot as snapshot_mod
 from hermes_skills_backup import validate as validate_mod
@@ -42,7 +46,6 @@ def test_validate_all_flag(hermes_home: Path, tmp_path: Path) -> None:
 def test_validate_requires_id_or_all(tmp_path: Path) -> None:
     out = tmp_path / "snapshots"
     out.mkdir()
-    import pytest
     with pytest.raises(SystemExit) as exc_info:
         validate_mod.main(["--snapshots-dir", str(out)])
     assert exc_info.value.code == 2
@@ -81,3 +84,31 @@ def test_restore_cli_missing_snapshot(tmp_path: Path) -> None:
         "--target-hermes-home", str(tmp_path / "target"),
     ])
     assert rc == 1
+
+
+def test_snapshot_requires_output_dir(
+    hermes_home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.chdir(tmp_path)  # the old default would write into this repo's snapshots/
+    with pytest.raises(SystemExit) as exc_info:
+        snapshot_mod.main(["--hermes-home", str(hermes_home)])
+    assert exc_info.value.code == 2
+
+
+def test_export_tag_as_standalone_folder(skills_repo: Path, tmp_path: Path) -> None:
+    sid = gitsource.snapshot_id_for_commit(skills_repo, "HEAD")
+    git(skills_repo, "tag", sid)
+    out = tmp_path / "export"
+    args = ["--from-tag", sid, "--repo", str(skills_repo), "--output-dir", str(out)]
+    assert snapshot_mod.main(args) == 0
+    assert verify_mod.main(["--snapshots-dir", str(out), "--snapshot-id", sid]) == 0
+    assert (out / sid / "skills-corpus.json").is_file()
+    assert snapshot_mod.main(args) == 1  # never overwrites
+
+
+def test_from_tag_cannot_be_combined(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    for extra in (["--hermes-home", str(tmp_path)], ["--snapshot-id", "20260725T000000Z-cafe0001"]):
+        with pytest.raises(SystemExit) as exc_info:
+            snapshot_mod.main(["--from-tag", "20260725T000000Z-cafe0001", "--output-dir", str(tmp_path), *extra])
+        assert exc_info.value.code == 2
+        assert "--from-tag cannot be combined" in capsys.readouterr().err

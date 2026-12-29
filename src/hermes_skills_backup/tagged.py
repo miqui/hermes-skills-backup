@@ -62,6 +62,14 @@ def snapshot_from_commit(
         )
 
 
+def snapshot_from_tag(repo: Path, snapshot_id: str, output_dir: Path, include_corpus: bool = True) -> Path:
+    if not gitsource.has_snapshot_tag(repo, snapshot_id):
+        raise SnapshotNotFound(
+            f"Snapshot not found: {snapshot_id}. If its tag is on GitHub, run git fetch --tags first."
+        )
+    return snapshot_from_commit(repo, f"refs/tags/{snapshot_id}", output_dir, include_corpus, snapshot_id)
+
+
 def snapshot_from_working_tree(repo: Path, output_dir: Path) -> Path:
     """Build a throwaway snapshot of profiles/ as it is on disk, for checking before a commit."""
     with tempfile.TemporaryDirectory(prefix="hsb-working-tree-") as tmp:
@@ -90,13 +98,8 @@ def open_snapshot(snapshots_dir: Path, snapshot_id: str, include_corpus: bool = 
     repo = gitsource.find_repo(snapshots_dir)
     if repo is None or not SNAPSHOT_ID_RE.match(snapshot_id):
         raise SnapshotNotFound(f"Snapshot not found: {folder}")
-    if not gitsource.has_snapshot_tag(repo, snapshot_id):
-        raise SnapshotNotFound(
-            f"Snapshot not found: {snapshot_id} is not a tag here or a folder in {snapshots_dir}. "
-            "If the tag is on GitHub, run git fetch --tags first."
-        )
     with tempfile.TemporaryDirectory(prefix="hsb-snapshot-") as tmp:
-        yield snapshot_from_commit(repo, f"refs/tags/{snapshot_id}", Path(tmp), include_corpus, snapshot_id)
+        yield snapshot_from_tag(repo, snapshot_id, Path(tmp), include_corpus)
 
 
 def all_snapshot_ids(snapshots_dir: Path) -> List[str]:
