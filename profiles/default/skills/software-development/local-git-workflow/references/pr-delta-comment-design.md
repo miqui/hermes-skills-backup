@@ -1,5 +1,11 @@
 # Designing concise PR-delta comments for a snapshot-backed repository
 
+> `hermes-skills-backup` no longer uses this design. Since December 2026 it keeps
+> its skills in one folder and its snapshots as git tags, so a PR already shows only
+> the changes. Prefer that layout where you can. This page is for repositories that
+> must commit full snapshots. GitHub blocks `pull_request_target` by default on public
+> repositories, so do not build a comment workflow on it.
+
 Use when reviewers need a compact description of skill changes while the
 repository deliberately commits complete, independently restorable corpus
 snapshots.

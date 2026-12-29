@@ -1,7 +1,7 @@
 ---
 name: pre-pr-duplicate-conflict-check
 description: "Compare local changes with merged and open PRs, read-only."
-version: 1.1.0
+version: 1.1.1
 author: Hermes Agent
 license: MIT
 metadata:
@@ -97,9 +97,14 @@ left in its pre-existing state).
      same concept from different sources, which a reviewer would want
      consolidated or cross-linked rather than left as parallel entries.
 
-## Snapshot-Backed Corpora (e.g. hermes-skills-backup style repos)
+## Snapshot-Backed Corpora
 
-Some repos don't track individual source files directly — they commit
+`hermes-skills-backup` no longer needs this section: its skills are tracked in
+`profiles/default/skills/`, so compare them directly, for example with
+`diff -r ~/.hermes/skills/<skill> profiles/default/skills/<skill>`. Its `snapshots/`
+folder is frozen, so do not use it to decide whether a skill is already captured.
+
+Some other repos don't track individual source files directly — they commit
 periodic, complete, hash-verified **snapshots** of an external corpus (e.g.
 a `snapshots/<id>/MANIFEST.json` capturing an entire local skills directory
 tree). For these, "is this already covered?" isn't a file-path/content diff
