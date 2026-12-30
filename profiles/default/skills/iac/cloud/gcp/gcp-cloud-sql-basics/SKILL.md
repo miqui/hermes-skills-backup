@@ -1,7 +1,7 @@
 ---
 name: gcp-cloud-sql-basics
 description: "Try out Cloud SQL, plus SQL Server, restores, DR and MCP."
-version: 1.0.0
+version: 1.0.1
 author: Google, adapted by Hermes Agent
 license: Apache-2.0
 metadata:
@@ -41,6 +41,13 @@ metadata:
 >   gcloud sql instances patch PRIMARY_NAME --failover-dr-replica-name=DR_REPLICA_NAME
 >   # When the primary region is down:
 >   gcloud sql instances promote-replica DR_REPLICA_NAME --failover
+>   ```
+>
+> - **SQL Server disaster recovery:** logins created after a replica are [not copied to it](https://docs.cloud.google.com/sql/docs/sqlserver/export-logins), so apps that use them can't connect after a switchover or failover. Follow that page to re-create new logins on the replica regularly, not only in an emergency. Its `--database-flags` step replaces every flag already set, so include the current ones. The exported script contains password hashes, so do not show or commit it.
+> - **Correction to `dr-backups.md`, on-demand backups:** they do not always stay until someone deletes them. Unless retained backups are turned on, they are [lost when the instance is deleted](https://docs.cloud.google.com/sql/docs/mysql/backup-recovery/manage-standard-backups). Enhanced on-demand backups also expire under their retention rule. Before deleting an instance, turn on retained backups or take a final backup.
+>
+>   ```bash
+>   gcloud sql instances patch INSTANCE_NAME --retain-backups-on-delete
 >   ```
 >
 > - **Corrections to `iam-security.md`:** `TRUSTED_CLIENT_CERTIFICATE_REQUIRED` [does not apply to SQL Server](https://docs.cloud.google.com/sql/docs/sqlserver/admin-api/rest/v1/instances#DatabaseInstance.SslMode), so use `ENCRYPTED_ONLY` there. `roles/cloudsql.admin` [has no `setIamPolicy` permission](https://docs.cloud.google.com/iam/docs/roles-permissions/cloudsql); in an access review, look for `resourcemanager.projects.setIamPolicy` instead.
