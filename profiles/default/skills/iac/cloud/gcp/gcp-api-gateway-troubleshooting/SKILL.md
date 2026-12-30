@@ -8,7 +8,7 @@ metadata:
   upstream_version: "1.2.1"
   hermes:
     tags: [gcp, api-gateway, troubleshooting, openapi, cloud-run, gcloud, iac]
-    related_skills: [gcp-iam-auth, gcp-cloud-run-compute, gcp-networking, gcp-observability-cost]
+    related_skills: [gcp-api-gateway-backend-security-and-rate-limiting, gcp-iam-auth, gcp-cloud-run-compute, gcp-networking, gcp-observability-cost]
   source:
     upstream_repo: https://github.com/google/skills
     upstream_commit: aa26401c87c91299c5482fe141509b6f802979a5
@@ -22,13 +22,14 @@ metadata:
 > **Hermes notes** (added here; the rest of this file is upstream text)
 >
 > - **When to use:** calls through a Google Cloud API Gateway return 4xx or 5xx errors, hit a quota, time out or fail a CORS preflight; `api-configs create`, `gateways create` or `gateways update` fails; or a custom domain, load balancer or TLS finding involves a gateway. For Amazon API Gateway, use the `aws-*` skills.
-> - **Skills named below that are not in this corpus:**
+> - **Skills named below have other names here, or are not in this corpus:**
 >
 >   | Upstream skill | Use instead |
 >   | :--- | :--- |
 >   | `cloud-run-basics` | `gcp-cloud-run-compute` |
->   | `iam-helper-for-troubleshooting` | `gcp-iam-auth` |
->   | `api-gateway-openapi-spec-authoring`, `api-gateway-backend-security-and-rate-limiting`, `api-gateway-mcp-server` | The fallback this skill gives for each, or the public docs it links |
+>   | `iam-helper-for-troubleshooting` | `gcp-iam-auth`, but only for roles and least privilege. It does not cover deny policies or explain why access was denied; for those, use [Policy Troubleshooter](https://docs.cloud.google.com/policy-intelligence/docs/troubleshoot-access). |
+>   | `api-gateway-backend-security-and-rate-limiting` | `gcp-api-gateway-backend-security-and-rate-limiting`, which has `scripts/check_quota_metrics.py` |
+>   | `api-gateway-openapi-spec-authoring`, `api-gateway-mcp-server` | The fallback this skill gives for each, or the public docs it links |
 >   | `google-cloud-global-frontend-configuration` | The load balancer docs linked in `references/networking-domains-tls.md` |
 >
 >   The `npx skills add` command under "Related skills" is optional. Ask the user before installing anything.
