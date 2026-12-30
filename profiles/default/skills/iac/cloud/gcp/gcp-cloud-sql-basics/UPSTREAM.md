@@ -25,7 +25,7 @@
 
 1. The skill has the `gcp-` prefix, to match the other `gcp-*` skills.
 2. The frontmatter uses the Hermes layout, and the description is cut to the 60 characters that the Hermes skill index shows.
-3. `SKILL.md` has a "Hermes notes" block near the top. It separates this skill from `gcp-cloud-sql`, adds safety rules for restores, failovers, new instances and passwords, and corrects four upstream points: the MySQL flag for point-in-time recovery, the missing replica failover command, a TLS mode that SQL Server does not support, and a `setIamPolicy` permission that `roles/cloudsql.admin` does not have. Remove each correction once upstream fixes it.
+3. `SKILL.md` has a "Hermes notes" block near the top. It separates this skill from `gcp-cloud-sql`, adds safety rules for restores, failovers, new instances and passwords, warns that SQL Server logins are not copied to replicas, and corrects five upstream points: the MySQL flag for point-in-time recovery, the missing replica failover command, how long on-demand backups last, a TLS mode that SQL Server does not support, and a `setIamPolicy` permission that `roles/cloudsql.admin` does not have. Remove each correction once upstream fixes it.
 4. The files in `references/` are identical to upstream.
 
 ## Updating

@@ -1,7 +1,7 @@
 ---
 name: gcp-gcloud
 description: "Run gcloud safely: check syntax, limit output, ask first."
-version: 1.0.0
+version: 1.0.1
 author: Google, adapted by Hermes Agent
 license: Apache-2.0
 metadata:
@@ -23,7 +23,7 @@ metadata:
 >
 > - **When to use:** before proposing or running any `gcloud` command. For a specific product, load its `gcp-*` skill as well, and follow that skill on product details. The approval rule below always applies.
 > - **Tool names:** upstream's `run_command` is `terminal` in Hermes, and `search_web` is `web_search`.
-> - **Ask before every command that changes something, costs money or shows a secret.** Upstream's denylist is too short: Step 4 lets agents run anything that is not on it. That includes creating or deploying resources, `sql backups restore`, `compute instances stop` and `secrets versions access`. Name the project and resource, say what will happen, and wait for a yes, unless the user already asked for exactly that. Reads such as `list` and `describe` need no approval, even in groups on the denylist.
+> - **Ask before every command that changes something, costs money or shows a secret.** Upstream's denylist is too short: Step 4 lets agents run anything that is not on it. That includes creating or deploying resources, `sql backups restore`, `compute instances stop` and `secrets versions access`. Name the project and resource, say what will happen, and wait for a yes, unless the user already asked for exactly that. Reads such as `list` and `describe` need no approval, even in groups on the denylist, unless the output is likely to contain secrets. For example, `gcloud run services describe` shows environment variables, and `gcloud compute instances describe` shows startup scripts. For those, select only the fields you need with `--format`, or ask first.
 > - **Correction to `--quiet`:** it does not pick "safe" defaults. It answers yes to most confirmations, including "All current data on the instance will be lost". Still use it, because without it a command can hang at a prompt, but only after the user has approved that command.
 > - **Correction to `cli-usage.md`, signing in without a browser:** the steps shown for `--no-browser` belong to `--no-launch-browser`, which prints a URL and asks for a code. `--no-browser` prints a command to run on a second machine that has both a browser and `gcloud`. The same goes for `gcloud auth application-default login`. The user has to do either one themselves.
 > - **Do not change the user's `gcloud` settings without asking.** `config set`, `config configurations activate`, `auth login` and `auth activate-service-account` also affect their other terminals. So does `config configurations create`, which switches to the new configuration unless you add `--no-activate`. For a single command, use `--project`, `--region`, `--configuration` or `--impersonate-service-account` instead.
