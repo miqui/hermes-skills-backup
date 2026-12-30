@@ -23,7 +23,7 @@
 
 1. The skill has the `gcp-` prefix, to match the other `gcp-*` skills.
 2. The frontmatter uses the Hermes layout, and the description is cut to the 60 characters that the Hermes skill index shows.
-3. `SKILL.md` has a "Hermes notes" block near the top. It includes a correction to `references/client-authentication.md` and two gaps in `scripts/check_quota_metrics.py`. Remove each one once upstream fixes it.
+3. `SKILL.md` has a "Hermes notes" block near the top. It includes corrections to `references/backend-security.md`, `references/client-authentication.md` and `references/quotas-and-rate-limiting.md`, and two gaps in `scripts/check_quota_metrics.py`. Remove each one once upstream fixes it.
 4. Everything under `references/` and `scripts/` is identical to upstream.
 
 ## Updating

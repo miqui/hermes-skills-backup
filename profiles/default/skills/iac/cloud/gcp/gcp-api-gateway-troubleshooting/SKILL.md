@@ -33,6 +33,8 @@ metadata:
 >   | `google-cloud-global-frontend-configuration` | The load balancer docs linked in `references/networking-domains-tls.md` |
 >
 >   The `npx skills add` command under "Related skills" is optional. Ask the user before installing anything.
+> - **Correction to `references/backend-routing-and-timeouts.md`, opening ingress:** `--ingress=all` can make the backend public. First read its IAM policy and annotations. If `allUsers` or `allAuthenticatedUsers` has the invoker role, or `run.googleapis.com/invoker-iam-disabled` is `'true'`, close that access before changing ingress. Follow `references/backend-security.md` in `gcp-api-gateway-backend-security-and-rate-limiting`, and ask the user what else calls the service, because those callers may rely on it.
+> - **Correction to `references/config-deployment-errors.md`, fixing a quota `500`:** the newest config can have different routes, backends or authentication from the one a gateway serves. Compare them before updating a gateway to it. If they differ, use the second fix: a new config that declares every metric still in use, with its limit. That restores the metrics without changing what any gateway serves.
 > - **Usage attribution is optional.** The tag tells Google which skill ran a command. It carries no user data, but leave it out if the user prefers. It keeps the upstream name, `api-gateway-troubleshooting`.
 > - **Validator path:** `scripts/validate_apigw_openapi.py` is relative to this skill's folder. Run it from there and pass `--spec` an absolute path.
 > - **UNVERIFIED:** the `gcloud` commands were not run against a live gateway. The main commands and flags were checked against the help text of gcloud 589.0.0.

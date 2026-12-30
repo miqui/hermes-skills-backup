@@ -25,7 +25,7 @@
 
 1. The skill is named `gcp-api-gateway-troubleshooting`, to match the other `gcp-*` skills and to tell it apart from the Amazon API Gateway ones.
 2. The frontmatter uses the Hermes layout, and the description is cut to 60 characters, the width of the Hermes skill index.
-3. `SKILL.md` has a "Hermes notes" block near the top.
+3. `SKILL.md` has a "Hermes notes" block near the top. It includes corrections to `references/backend-routing-and-timeouts.md` and `references/config-deployment-errors.md`. Remove each one once upstream fixes it.
 4. Everything under `references/` and `scripts/` is identical to upstream.
 
 ## Updating
