@@ -30,13 +30,20 @@ metadata:
 >   | `gke-upgrades` | `gcp-gke`, "Release channels and upgrades" |
 >   | `gke-backup-dr` | [Google's Backup for GKE docs](https://docs.cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/concepts/backup-for-gke) |
 >
-> - **Use this YAML instead of the examples in sections 2, 4 and 5.** The reasons follow. Replace `my-app` and `app` with the real names.
+> - **Look for an existing disruption budget before you add one.** Kubernetes [refuses to evict](https://kubernetes.io/docs/concepts/scheduling-eviction/api-eviction/) a pod that matches two budgets, which blocks drains. If the app already has one, edit that instead of adding `my-app-pdb`. Replace its `minAvailable` line, because a budget cannot have both settings.
+>
+>   ```bash
+>   kubectl get pdb -n my-namespace -o custom-columns=NAME:.metadata.name,SELECTOR:.spec.selector
+>   ```
+>
+> - **Use this YAML instead of the examples in sections 2, 4 and 5.** The reasons follow. Replace `my-app`, `my-namespace` and `app` with the real names. The budget must be in the app's namespace. In any other one it protects nothing, without a warning.
 >
 >   ```yaml
 >   apiVersion: policy/v1
 >   kind: PodDisruptionBudget
 >   metadata:
 >     name: my-app-pdb
+>     namespace: my-namespace
 >   spec:
 >     maxUnavailable: 1
 >     unhealthyPodEvictionPolicy: AlwaysAllow
