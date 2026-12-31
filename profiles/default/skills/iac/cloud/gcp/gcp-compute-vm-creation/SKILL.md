@@ -19,7 +19,7 @@ metadata:
 
 # Compute Engine VM Creation
 
-> **Hermes notes** (added here; the rest of this file is upstream text, except the delete commands)
+> **Hermes notes** (added here; the rest of this file is upstream text, except the delete commands and `gcloud services enable`)
 >
 > - **When to use:** creating a single Compute Engine VM or bare metal server with `gcloud`. For the Terraform version, use `gcp-cloud-run-compute`, "Compute Engine baseline". If the project is already managed with Terraform, add the VM there instead of creating it by hand. For GKE nodes, use `gcp-gke`.
 > - **Ask before you create or delete anything.** `gcloud compute instances create` never asks for confirmation, with or without `--quiet`, so upstream's advice to leave out `--quiet` protects nothing there. Show the user the full command, say that it costs money, and wait for a yes.
@@ -109,7 +109,7 @@ execution.
   Compute Engine API:
   ```bash
   gcloud config set project {project_id}
-  gcloud services enable compute.googleapis.com
+  gcloud services enable compute.googleapis.com --project={project_id}
   ```
 - **Required IAM Roles**:
   - **Caller Roles**: `roles/compute.instanceAdmin.v1` (to create and manage
