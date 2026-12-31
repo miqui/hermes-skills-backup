@@ -180,6 +180,9 @@ locals {
   app       = "cluster=\"${var.cluster_name}\",namespace=\"${var.namespace}\""
   budget    = 0.01 # 99% SLO
 
+  # traffic-lost covers jobs above this many requests per second a week ago.
+  lost_traffic_floor = 0.1
+
   gke_alerts = {
     node-not-ready = {
       duration = "300s"
@@ -209,7 +212,7 @@ locals {
       duration            = "0s"
       evaluation_interval = "300s"
       query               = <<-EOT
-        (sum by (job) (rate(http_requests_total{${local.app}}[5m] offset 1w)) > 1)
+        (sum by (job) (rate(http_requests_total{${local.app}}[5m] offset 1w)) > ${local.lost_traffic_floor})
         unless
         (sum by (job) (rate(http_requests_total{${local.app}}[5m])) > 0)
       EOT
@@ -240,6 +243,7 @@ resource "google_monitoring_alert_policy" "gke" {
 - Containers without a memory limit are not covered by `memory-near-limit`.
 - Check the app's labels first. The response code can be `code` or `status`. Managed Prometheus does not add a `service` label, so group by `job`. `default 0` is not PromQL.
 - For ratios, keep `duration` at [twice the evaluation interval](https://docs.cloud.google.com/monitoring/promql/promql-in-alerting) or more. Queries that look back over 25 hours, such as `offset 1w`, are in Preview and need a 300s interval and a `0s` duration.
+- `traffic-lost` ignores jobs at or below `lost_traffic_floor` (0.1 requests per second, about 30 in 5 minutes). Lower it to cover quieter jobs, but also widen both `[5m]` windows. With a floor of 0 and 5-minute windows, a job that only gets occasional requests causes false alarms.
 - Google rejects a policy whose metric has never reported. `disable_metric_validation = true` skips the check but also hides typos, so run the query in Metrics Explorer first.
 - For Deployment, StatefulSet or DaemonSet state, use GKE's [managed kube-state-metrics](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/kube-state-metrics) (billed) before installing your own.
 - `gcloud container clusters update --monitoring=...` replaces the whole list and turns off anything not named. Read `monitoringConfig` with `clusters describe` first, and ask the user before changing it.
