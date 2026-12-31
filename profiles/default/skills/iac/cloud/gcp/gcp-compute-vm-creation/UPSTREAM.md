@@ -20,8 +20,9 @@
 1. The skill has the `gcp-` prefix, to match the other `gcp-*` skills.
 2. The frontmatter uses the Hermes layout, and the description is cut to the 60 characters that the Hermes skill index shows.
 3. `SKILL.md` has a "Hermes notes" block near the top. It corrects upstream on deleting VMs and their disks, confirmation prompts, networking for `X4` and Debian on `C4D` bare metal. It adds the roles needed to log in, the global GPU quota, a Secure Boot check for GPU VMs, the cost of Cloud NAT and links to related skills. Remove each correction once upstream fixes it.
-4. The files in `references/` are identical to upstream.
+4. The delete commands are changed in three places: step 8 and the guardrails in `SKILL.md`, and the Spot section of `references/templates.md`. Upstream's `--delete-disks=all` also deletes data disks that were set to be kept, so it is replaced with `--keep-disks=data`, and `--project` is added. The sentence after the command in step 8 is rewritten to match.
+5. The rest of `references/` is identical to upstream.
 
 ## Updating
 
-Compare upstream's `skills/cloud/compute-vm-creation/` with the hashes above, review the changes, and apply edits 1 to 3 again. Do not update automatically.
+Compare upstream's `skills/cloud/compute-vm-creation/` with the hashes above, review the changes, and apply edits 1 to 4 again. Do not update automatically.

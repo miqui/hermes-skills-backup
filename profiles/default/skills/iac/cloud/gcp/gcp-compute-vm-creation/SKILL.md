@@ -19,11 +19,11 @@ metadata:
 
 # Compute Engine VM Creation
 
-> **Hermes notes** (added here; the rest of this file is upstream text)
+> **Hermes notes** (added here; the rest of this file is upstream text, except the delete commands)
 >
 > - **When to use:** creating a single Compute Engine VM or bare metal server with `gcloud`. For the Terraform version, use `gcp-cloud-run-compute`, "Compute Engine baseline". If the project is already managed with Terraform, add the VM there instead of creating it by hand. For GKE nodes, use `gcp-gke`.
 > - **Ask before you create or delete anything.** `gcloud compute instances create` never asks for confirmation, with or without `--quiet`, so upstream's advice to leave out `--quiet` protects nothing there. Show the user the full command, say that it costs money, and wait for a yes.
-> - **Correction to step 8, deleting a VM:** do not use `--delete-disks=all` by default. It also deletes data disks that were set to be kept. The confirmation prompt does not help an agent: without a terminal, `gcloud` answers yes by itself. The templates here create the boot disk with `auto-delete=yes`, so a plain `delete` already removes it. List the disks, tell the user which ones will go, and wait for a yes:
+> - **Correction to step 8, deleting a VM:** upstream used `--delete-disks=all`, which also deletes data disks that were set to be kept. It is replaced here and in `references/templates.md`. Use it only if the user asks to delete the data too. The confirmation prompt does not help an agent: without a terminal, `gcloud` answers yes by itself. The templates here create the boot disk with `auto-delete=yes`, so a plain `delete` already removes it. List the disks, tell the user which ones will go, and wait for a yes:
 >
 >   ```bash
 >   gcloud compute instances describe VM_NAME --project=PROJECT_ID --zone=ZONE \
@@ -250,10 +250,10 @@ execution.
    interactive confirmation prevents accidental data loss; see
    [Delete a VM](https://docs.cloud.google.com/compute/docs/instances/deleting-instance.md)):
    ```bash
-   gcloud compute instances delete {vm_name} --zone={zone} --delete-disks=all
+   gcloud compute instances delete {vm_name} --project={project_id} --zone={zone} --keep-disks=data
    ```
-   Remind the user to pass `--delete-disks=all` (or `--keep-disks=all` if
-   retaining data) so persistent disks are not orphaned.
+   This deletes the boot disk and keeps any data disks. Tell the user which disks
+   are kept, because they cost money until they are deleted.
 
 ---
 
@@ -475,7 +475,7 @@ multi-line examples or additional template context are needed, and always read
   billed), and (4) an **active billing account is still required on the Google
   Cloud project** even for Free Tier usage.
 - **ALWAYS INCLUDE SAFE TEARDOWN COMMANDS**: Always provide
-  `gcloud compute instances delete {vm_name} --zone={zone} --delete-disks=all`
+  `gcloud compute instances delete {vm_name} --project={project_id} --zone={zone} --keep-disks=data`
   (omitting `--quiet` on all copy-pasteable manual `create` and `delete`
   commands) so users can prevent orphaned compute and disk charges safely.
 - **MODE-AWARE CONFIRMATION**: Require explicit user confirmation before

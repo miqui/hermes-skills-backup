@@ -131,7 +131,7 @@ gcloud compute instances create {vm_name} \
 > **Warning:** Spot instances can be preempted at any time by Google Cloud.
 > Recommend these only for stateless, fault-tolerant workloads, and always
 > provide cleanup instructions
-> (`gcloud compute instances delete {vm_name} --zone={zone} --delete-disks=all`)
+> (`gcloud compute instances delete {vm_name} --project={project_id} --zone={zone} --keep-disks=data`)
 > so disposable test instances do not incur orphaned resource charges.
 
 ## 3. High-Performance General Purpose & Compute-Heavy
