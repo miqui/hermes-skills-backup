@@ -1,25 +1,26 @@
 ---
 name: gcp-observability-cost
 description: "Set up logs, alerts, audit logs, budgets, billing export."
-version: 1.0.1
+version: 1.1.0
 author: Hermes Agent
 license: MIT
 metadata:
   hermes:
-    tags: [gcp, iac, observability, logging, monitoring, finops, terraform]
-    related_skills: [terraform-infrastructure, cloud-architect]
+    tags: [gcp, iac, observability, logging, monitoring, gke, promql, finops, terraform]
+    related_skills: [terraform-infrastructure, cloud-architect, gcp-gke, gcp-gke-node-notready]
 ---
 
 # GCP Observability and Cost
 
 ## Overview
 
-Covers Cloud Logging (sinks, buckets, exclusions, retention), Cloud Monitoring (alert policies, uptime checks, notification channels), Cloud Audit Logs, billing budgets, labels, billing export to BigQuery, and Recommender. Terraform blocks below were validated (`terraform fmt -check`, `init -backend=false`, `validate`; Terraform 1.16.2, google provider ~> 6.0). gcloud/bq commands are **unverified** (not run against a live project).
+Covers Cloud Logging (sinks, buckets, exclusions, retention), Cloud Monitoring (alert policies, uptime checks, notification channels, GKE alerts), Cloud Audit Logs, billing budgets, labels, billing export to BigQuery, and Recommender. Terraform blocks below were validated (`terraform fmt -check`, `init -backend=false`, `validate`; Terraform 1.16.2, google provider ~> 6.0). gcloud/bq commands are **unverified** (not run against a live project).
 
 ## When to Use
 
 - Routing, retaining, or excluding logs; enabling Data Access audit logs.
 - Building alerts, uptime checks, and notification channels.
+- Alerting on GKE: nodes not ready, restarting containers, memory, volumes, lost traffic, error rate.
 - Setting budgets, billing export, cost labels, or acting on rightsizing/idle recommendations.
 
 ## Cloud Logging
@@ -163,6 +164,88 @@ gcloud beta monitoring channels create --display-name=oncall --type=email --chan
 gcloud alpha monitoring policies create --policy-from-file=policy.json
 gcloud monitoring uptime list-configs
 ```
+
+## GKE Alerts (PromQL)
+
+Uses GKE system metrics (`kubernetes_io:`), which have no ingestion charge. `container_*`, `kubelet_*`, `kube_*` and `apiserver_*` metrics are billed per sample. The last two alerts need an app that exports `http_requests_total` to Managed Service for Prometheus; remove them otherwise.
+
+```hcl
+variable "cluster_name" { type = string }
+variable "namespace" { type = string }
+
+locals {
+  node      = "monitored_resource=\"k8s_node\",cluster_name=\"${var.cluster_name}\""
+  container = "monitored_resource=\"k8s_container\",cluster_name=\"${var.cluster_name}\",namespace_name=\"${var.namespace}\""
+  pod       = "monitored_resource=\"k8s_pod\",cluster_name=\"${var.cluster_name}\",namespace_name=\"${var.namespace}\""
+  app       = "cluster=\"${var.cluster_name}\",namespace=\"${var.namespace}\""
+  budget    = 0.01 # 99% SLO
+
+  gke_alerts = {
+    node-not-ready = {
+      duration = "300s"
+      query    = "kubernetes_io:node_status_condition{${local.node},condition=\"Ready\",status=~\"False|Unknown\"} == 1"
+    }
+    container-restarting = {
+      duration = "0s"
+      query    = "increase(kubernetes_io:container_restart_count{${local.container}}[30m]) > 3"
+    }
+    memory-near-limit = {
+      duration = "300s"
+      query    = "kubernetes_io:container_memory_limit_utilization{${local.container},memory_type=\"non-evictable\"} > 0.9"
+    }
+    volume-almost-full = {
+      duration = "300s"
+      query    = "kubernetes_io:pod_volume_utilization{${local.pod}} > 0.9"
+    }
+    error-budget-fast-burn = {
+      duration = "60s"
+      query    = <<-EOT
+        (sum by (job) (rate(http_requests_total{${local.app},code=~"5.."}[1h])) / sum by (job) (rate(http_requests_total{${local.app}}[1h])) > 14.4 * ${local.budget})
+        and
+        (sum by (job) (rate(http_requests_total{${local.app},code=~"5.."}[5m])) / sum by (job) (rate(http_requests_total{${local.app}}[5m])) > 14.4 * ${local.budget})
+      EOT
+    }
+    traffic-lost = {
+      duration            = "0s"
+      evaluation_interval = "300s"
+      query               = <<-EOT
+        (sum by (job) (rate(http_requests_total{${local.app}}[5m] offset 1w)) > 1)
+        unless
+        (sum by (job) (rate(http_requests_total{${local.app}}[5m])) > 0)
+      EOT
+    }
+  }
+}
+
+resource "google_monitoring_alert_policy" "gke" {
+  for_each              = local.gke_alerts
+  project               = var.project_id
+  display_name          = "${var.cluster_name}: ${each.key}"
+  combiner              = "OR"
+  notification_channels = [google_monitoring_notification_channel.email.id]
+  conditions {
+    display_name = each.key
+    condition_prometheus_query_language {
+      query               = each.value.query
+      duration            = each.value.duration
+      evaluation_interval = try(each.value.evaluation_interval, "30s")
+    }
+  }
+}
+```
+
+- **Do not build alerts on** `kube_node_status_condition`, `kube_pod_container_status_restarts_total` or `container_spec_memory_limit_bytes`. GKE does not collect them by itself, so the policy is rejected or never fires. Many published examples use them.
+- `node_status_condition` needs GKE 1.32.1-gke.1357001 or later. Node upgrades can also trigger this alert.
+- Kubernetes waits up to 5 minutes between restarts, so a 15-minute window switches on and off for a pod that never recovers. Keep 30 minutes.
+- Containers without a memory limit are not covered by `memory-near-limit`.
+- Check the app's labels first. The response code can be `code` or `status`. Managed Prometheus does not add a `service` label, so group by `job`. `default 0` is not PromQL.
+- For ratios, keep `duration` at [twice the evaluation interval](https://docs.cloud.google.com/monitoring/promql/promql-in-alerting) or more. Queries that look back over 25 hours, such as `offset 1w`, are in Preview and need a 300s interval and a `0s` duration.
+- Google rejects a policy whose metric has never reported. `disable_metric_validation = true` skips the check but also hides typos, so run the query in Metrics Explorer first.
+- For Deployment, StatefulSet or DaemonSet state, use GKE's [managed kube-state-metrics](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/kube-state-metrics) (billed) before installing your own.
+- `gcloud container clusters update --monitoring=...` replaces the whole list and turns off anything not named. Read `monitoringConfig` with `clusters describe` first, and ask the user before changing it.
+- Alert policies are free until at least September 1, 2027. After that, Google [plans to charge](https://cloud.google.com/products/observability/pricing) $0.35 a month per metric mentioned in a query (four in the error budget alert), plus the points returned.
+
+These queries were parsed and simulated with promtool 3.17.0, not run against a live project.
 
 ## Billing Budgets, Export, Labels
 
